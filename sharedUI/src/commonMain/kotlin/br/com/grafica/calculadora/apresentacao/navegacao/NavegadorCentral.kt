@@ -30,7 +30,7 @@ import br.com.grafica.calculadora.apresentacao.telas.pedidos.RegistroPedidosEven
 import br.com.grafica.calculadora.apresentacao.telas.pedidos.RegistroPedidosViewModel
 import br.com.grafica.calculadora.apresentacao.telas.pedidos.TelaRegistroPedidos
 import br.com.grafica.calculadora.apresentacao.telas.pedidos.componentes.DialogoEdicaoPedido
-import br.com.grafica.calculadora.apresentacao.telas.quadro.QuadroAtelieViewModel
+import br.com.grafica.calculadora.apresentacao.telas.quadro.KanbanViewModel
 import br.com.grafica.calculadora.apresentacao.telas.quadro.TelaKanban
 import br.com.grafica.calculadora.apresentacao.telas.splash.TelaSplash
 import org.koin.compose.viewmodel.koinViewModel
@@ -44,7 +44,7 @@ fun NavegadorCentral(
     controlador: ControladorNavegacao = rememberControladorNavegacao()
 ) {
     val loginViewModel: LoginViewModel = koinViewModel()
-    val estadoLogin by loginViewModel.estado.collectAsStateWithLifecycle()
+    val estadoLogin by loginViewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(estadoLogin.usuarioAutenticado, controlador.rotaAtual) {
         if (controlador.rotaAtual == RotaApp.Login && estadoLogin.usuarioAutenticado) {
@@ -87,7 +87,7 @@ private fun ConteudoPrincipalAtelie(
     controlador: ControladorNavegacao
 ) {
     val inicioViewModel: InicioViewModel = koinViewModel()
-    val quadroViewModel: QuadroAtelieViewModel = koinViewModel()
+    val quadroViewModel: KanbanViewModel = koinViewModel()
     val pedidosViewModel: RegistroPedidosViewModel = koinViewModel()
     val calculadoraViewModel: CalculadoraOrcamentoViewModel = koinViewModel()
     val cadastrosViewModel: CadastrosViewModel = koinViewModel()

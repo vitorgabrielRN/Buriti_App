@@ -29,8 +29,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import br.com.grafica.calculadora.dominio.modelo.EtapaPipeline
 import br.com.grafica.calculadora.dominio.modelo.Pedido
+import br.com.grafica.calculadora.nucleo.tema.TemaAtelie
+import br.com.grafica.calculadora.sampleData.Samples
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -118,5 +122,37 @@ fun GavetaDemandas(
         }
     ) { innerPadding ->
         conteudoPrincipal(innerPadding)
+    }
+}
+
+@Preview(showBackground = true, heightDp = 800, name = "Com demandas")
+@Composable
+private fun GavetaDemandasPreview() {
+    TemaAtelie {
+        GavetaDemandas(
+            demandas = Samples.listaPedidos,
+            aoVerQuadro = {},
+            aoClicarDemanda = {},
+            aoAvancarEtapa = {}
+        ) { padding ->
+            Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+                Text("Conteúdo principal", modifier = Modifier.padding(16.dp))
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, heightDp = 800, name = "Vazia")
+@Composable
+private fun GavetaDemandasVaziaPreview() {
+    TemaAtelie {
+        GavetaDemandas(
+            demandas = Samples.listaVazia,
+            aoVerQuadro = {},
+            aoClicarDemanda = {},
+            aoAvancarEtapa = {}
+        ) { padding ->
+            Box(modifier = Modifier.fillMaxSize().padding(padding))
+        }
     }
 }
