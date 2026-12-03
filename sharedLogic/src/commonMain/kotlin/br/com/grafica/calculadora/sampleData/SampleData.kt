@@ -3,9 +3,9 @@ package br.com.grafica.calculadora.sampleData
 import br.com.grafica.calculadora.dominio.modelo.EtapaPipeline
 import br.com.grafica.calculadora.dominio.modelo.MetodoEntrega
 import br.com.grafica.calculadora.dominio.modelo.ModalidadeProducao
-import br.com.grafica.calculadora.dominio.modelo.ModoPrecificacao
 import br.com.grafica.calculadora.dominio.modelo.Pedido
 import br.com.grafica.calculadora.dominio.modelo.StatusPagamento
+import br.com.grafica.calculadora.dominio.modelo.TipoMaterial
 
 /**
  * Dados falsos para usar em @Preview e testes.
@@ -75,9 +75,9 @@ object Samples {
         especificacaoFaces = "Frente",
         modalidadeProducao = ModalidadeProducao.TERCEIRIZADA,
         nomeFornecedor = "Gráfica Parceira Ltda",
-        modoPrecificacao = ModoPrecificacao.AREA_M2,
-        larguraMetros = 3.0,
-        alturaMetros = 1.0,
+        tipoMaterial = TipoMaterial.METRAGEM,
+        larguraCm = 300.0,
+        alturaCm = 100.0,
         quantidade = 2,
         nomeTaxaUrgenciaAplicada = "Urgência",
         valorTaxaUrgenciaAplicada = 60.0,

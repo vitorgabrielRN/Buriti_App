@@ -4,13 +4,9 @@ import br.com.grafica.calculadora.dominio.modelo.Cliente
 import br.com.grafica.calculadora.dominio.modelo.EtapaPipeline
 import br.com.grafica.calculadora.dominio.modelo.FaixaPreco
 import br.com.grafica.calculadora.dominio.modelo.Fornecedor
-import br.com.grafica.calculadora.dominio.modelo.MetodoEntrega
+import br.com.grafica.calculadora.dominio.modelo.Material
 import br.com.grafica.calculadora.dominio.modelo.OfertaFornecedor
-import br.com.grafica.calculadora.dominio.modelo.OpcaoComparativoFornecedor
-import br.com.grafica.calculadora.dominio.modelo.Orcamento
 import br.com.grafica.calculadora.dominio.modelo.Pedido
-import br.com.grafica.calculadora.dominio.modelo.PrioridadePrazo
-import br.com.grafica.calculadora.dominio.modelo.Produto
 import br.com.grafica.calculadora.dominio.modelo.StatusPagamento
 import br.com.grafica.calculadora.dominio.modelo.TaxaAdicional
 import br.com.grafica.calculadora.dominio.modelo.Usuario
@@ -47,41 +43,14 @@ interface ClienteRepositorio {
     ): Long
 }
 
-interface ProdutoRepositorio {
-    fun observarTodosProdutos(): Flow<List<Produto>>
+interface MaterialRepositorio {
+    fun observarTodosMateriais(): Flow<List<Material>>
     fun observarTodasFaixasPreco(): Flow<List<FaixaPreco>>
-    suspend fun salvarProduto(produto: Produto): Long
-    suspend fun excluirProduto(produto: Produto)
+    suspend fun salvarMaterial(material: Material): Long
+    suspend fun excluirMaterial(material: Material)
     suspend fun salvarFaixaPreco(faixa: FaixaPreco): Long
     suspend fun excluirFaixaPreco(faixa: FaixaPreco)
-
-    fun compararFornecedores(
-        produto: Produto,
-        ofertas: List<OfertaFornecedor>,
-        faixas: List<FaixaPreco>,
-        quantidade: Int,
-        larguraMetros: Double,
-        alturaMetros: Double,
-        precoPersonalizado: Double? = null
-    ): List<OpcaoComparativoFornecedor>
-
-    fun gerarOrcamentoCompleto(
-        produto: Produto,
-        opcaoSelecionada: OpcaoComparativoFornecedor?,
-        faixas: List<FaixaPreco>,
-        taxas: List<TaxaAdicional>,
-        quantidade: Int,
-        larguraMetros: Double,
-        alturaMetros: Double,
-        precoPersonalizado: Double?,
-        facesSelecionadas: String,
-        acabamentoSelecionado: String,
-        metodoEntrega: MetodoEntrega,
-        dataEntregaPrevista: String,
-        prazoProducaoSolicitadoDias: Int?,
-        prioridadePrazo: PrioridadePrazo,
-        aplicarAdicionalNoturno: Boolean
-    ): Orcamento
+    suspend fun garantirDadosIniciais()
 }
 
 interface FornecedorRepositorio {
