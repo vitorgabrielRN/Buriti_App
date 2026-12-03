@@ -2,6 +2,7 @@ package br.com.grafica.calculadora.apresentacao.telas.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import br.com.grafica.calculadora.dominio.repositorio.MaterialRepositorio
 import br.com.grafica.calculadora.dominio.repositorio.TaxaRepositorio
 import br.com.grafica.calculadora.dominio.repositorio.UsuarioRepositorio
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,7 +13,8 @@ import kotlinx.coroutines.launch
 
 class LoginViewModel(
     private val usuarioRepositorio: UsuarioRepositorio,
-    private val taxaRepositorio: TaxaRepositorio
+    private val taxaRepositorio: TaxaRepositorio,
+    private val materialRepositorio: MaterialRepositorio
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LoginEstadoUi())
@@ -21,6 +23,7 @@ class LoginViewModel(
     init {
         viewModelScope.launch {
             taxaRepositorio.garantirDadosIniciais()
+            materialRepositorio.garantirDadosIniciais()
         }
         observarSessao()
     }

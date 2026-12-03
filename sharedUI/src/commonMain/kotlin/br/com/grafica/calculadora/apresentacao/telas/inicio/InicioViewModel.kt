@@ -5,8 +5,8 @@ import androidx.lifecycle.viewModelScope
 import br.com.grafica.calculadora.dominio.modelo.EtapaPipeline
 import br.com.grafica.calculadora.dominio.modelo.StatusPagamento
 import br.com.grafica.calculadora.dominio.repositorio.FornecedorRepositorio
+import br.com.grafica.calculadora.dominio.repositorio.MaterialRepositorio
 import br.com.grafica.calculadora.dominio.repositorio.PedidoRepositorio
-import br.com.grafica.calculadora.dominio.repositorio.ProdutoRepositorio
 import br.com.grafica.calculadora.dominio.repositorio.TaxaRepositorio
 import br.com.grafica.calculadora.dominio.repositorio.UsuarioRepositorio
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +20,7 @@ class InicioViewModel(
     private val usuarioRepositorio: UsuarioRepositorio,
     private val taxaRepositorio: TaxaRepositorio,
     private val pedidoRepositorio: PedidoRepositorio,
-    private val produtoRepositorio: ProdutoRepositorio,
+    private val materialRepositorio: MaterialRepositorio,
     private val fornecedorRepositorio: FornecedorRepositorio
 ) : ViewModel() {
 
@@ -30,6 +30,7 @@ class InicioViewModel(
     init {
         viewModelScope.launch {
             taxaRepositorio.garantirDadosIniciais()
+            materialRepositorio.garantirDadosIniciais()
         }
         observarDadosDashboard()
     }
@@ -39,9 +40,9 @@ class InicioViewModel(
             combine(
                 pedidoRepositorio.observarTodosPedidos(),
                 usuarioRepositorio.observarUsuarioLogado(),
-                produtoRepositorio.observarTodosProdutos(),
+                materialRepositorio.observarTodosMateriais(),
                 fornecedorRepositorio.observarTodosFornecedores()
-            ) { pedidos, usuario, produtos, fornecedores ->
+            ) { pedidos, usuario, materiais, fornecedores ->
                 val nome = usuario?.nome?.takeIf { it.isNotBlank() } ?: "Ateliê"
                 val meta = usuario?.metaMensal ?: 0.0
                 val mes = usuario?.mesVigente?.takeIf { it.isNotBlank() } ?: "Mês Atual"
@@ -65,7 +66,7 @@ class InicioViewModel(
                     faturamentoMensal = faturamentoMensal,
                     pedidosConcluidos = pedidosConcluidos,
                     valorAReceber = valorAReceber,
-                    totalProdutosCatalogo = produtos.size,
+                    totalProdutosCatalogo = materiais.size,
                     totalFornecedores = fornecedores.size,
                     totalPedidosRegistrados = pedidos.size,
                     demandasPrioritarias = demandasAtivas

@@ -30,7 +30,7 @@ interface FornecedorDao {
 
 @Dao
 interface OfertaFornecedorDao {
-    @Query("SELECT * FROM ofertas_fornecedor ORDER BY produto_id ASC, fornecedor_id ASC")
+    @Query("SELECT * FROM ofertas_fornecedor ORDER BY material_id ASC, fornecedor_id ASC")
     fun observarTodas(): Flow<List<OfertaFornecedorEntidade>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

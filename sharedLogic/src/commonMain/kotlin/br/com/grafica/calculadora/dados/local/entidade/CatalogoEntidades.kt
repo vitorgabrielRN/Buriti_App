@@ -5,6 +5,8 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import br.com.grafica.calculadora.dominio.modelo.CorImpressao
+import br.com.grafica.calculadora.dominio.modelo.Faces
 
 @Entity(
     tableName = "fornecedores",
@@ -25,9 +27,9 @@ data class FornecedorEntidade(
     tableName = "ofertas_fornecedor",
     foreignKeys = [
         ForeignKey(
-            entity = ProdutoEntidade::class,
+            entity = MaterialEntidade::class,
             parentColumns = ["id"],
-            childColumns = ["produto_id"],
+            childColumns = ["material_id"],
             onDelete = ForeignKey.CASCADE
         ),
         ForeignKey(
@@ -38,15 +40,15 @@ data class FornecedorEntidade(
         )
     ],
     indices = [
-        Index(value = ["produto_id"]),
+        Index(value = ["material_id"]),
         Index(value = ["fornecedor_id"])
     ]
 )
 data class OfertaFornecedorEntidade(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
-    @ColumnInfo(name = "produto_id")
-    val produtoId: Long,
+    @ColumnInfo(name = "material_id")
+    val materialId: Long,
     @ColumnInfo(name = "fornecedor_id")
     val fornecedorId: Long,
     @ColumnInfo(name = "nome_fornecedor")
@@ -69,28 +71,32 @@ data class OfertaFornecedorEntidade(
     tableName = "faixas_preco",
     foreignKeys = [
         ForeignKey(
-            entity = ProdutoEntidade::class,
+            entity = MaterialEntidade::class,
             parentColumns = ["id"],
-            childColumns = ["produto_id"],
+            childColumns = ["material_id"],
             onDelete = ForeignKey.CASCADE
         )
     ],
     indices = [
-        Index(value = ["produto_id"]),
+        Index(value = ["material_id"]),
         Index(value = ["oferta_fornecedor_id"])
     ]
 )
 data class FaixaPrecoEntidade(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
-    @ColumnInfo(name = "produto_id")
-    val produtoId: Long,
+    @ColumnInfo(name = "material_id")
+    val materialId: Long,
     @ColumnInfo(name = "oferta_fornecedor_id")
     val ofertaFornecedorId: Long? = null,
     @ColumnInfo(name = "quantidade_minima")
     val quantidadeMinima: Int,
     @ColumnInfo(name = "quantidade_maxima")
     val quantidadeMaxima: Int? = null,
+    @ColumnInfo(name = "cor")
+    val cor: CorImpressao? = null,
+    @ColumnInfo(name = "faces")
+    val faces: Faces? = null,
     @ColumnInfo(name = "preco_unitario_ou_faixa")
     val precoUnitarioOuFaixa: Double,
     @ColumnInfo(name = "preco_por_lote_fechado")

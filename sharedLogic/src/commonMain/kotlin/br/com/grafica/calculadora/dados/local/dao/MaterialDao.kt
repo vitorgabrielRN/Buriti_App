@@ -7,30 +7,30 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import br.com.grafica.calculadora.dados.local.entidade.FaixaPrecoEntidade
-import br.com.grafica.calculadora.dados.local.entidade.ProdutoEntidade
+import br.com.grafica.calculadora.dados.local.entidade.MaterialEntidade
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface ProdutoDao {
-    @Query("SELECT * FROM produtos ORDER BY nome ASC")
-    fun observarTodos(): Flow<List<ProdutoEntidade>>
+interface MaterialDao {
+    @Query("SELECT * FROM materiais ORDER BY tipo ASC, nome ASC")
+    fun observarTodos(): Flow<List<MaterialEntidade>>
 
-    @Query("SELECT COUNT(*) FROM produtos")
+    @Query("SELECT COUNT(*) FROM materiais")
     suspend fun contar(): Int
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun inserir(produto: ProdutoEntidade): Long
+    suspend fun inserir(material: MaterialEntidade): Long
 
     @Update
-    suspend fun atualizar(produto: ProdutoEntidade)
+    suspend fun atualizar(material: MaterialEntidade)
 
     @Delete
-    suspend fun excluir(produto: ProdutoEntidade)
+    suspend fun excluir(material: MaterialEntidade)
 }
 
 @Dao
 interface FaixaPrecoDao {
-    @Query("SELECT * FROM faixas_preco ORDER BY produto_id ASC, quantidade_minima ASC")
+    @Query("SELECT * FROM faixas_preco ORDER BY material_id ASC, quantidade_minima ASC")
     fun observarTodas(): Flow<List<FaixaPrecoEntidade>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
