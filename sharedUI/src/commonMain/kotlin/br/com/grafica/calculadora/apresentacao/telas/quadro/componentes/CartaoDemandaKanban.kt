@@ -27,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.com.grafica.calculadora.dominio.modelo.EtapaPipeline
 import br.com.grafica.calculadora.dominio.modelo.Pedido
+import br.com.grafica.calculadora.dominio.modelo.TipoMaterial
 import br.com.grafica.calculadora.dominio.modelo.StatusPagamento
 import br.com.grafica.calculadora.nucleo.tema.CorBrancoSecundaria
 import br.com.grafica.calculadora.nucleo.tema.CorDouradoTerciaria
@@ -66,7 +67,7 @@ fun CartaoDemandaKanban(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = iconeProduto(pedido.nomeProduto),
+                        text = iconeMaterial(pedido.tipoMaterial, pedido.nomeProduto),
                         style = MaterialTheme.typography.headlineSmall
                     )
                 }
@@ -148,15 +149,12 @@ fun CartaoDemandaKanban(
     }
 }
 
-private fun iconeProduto(nomeProduto: String): String = when {
-    nomeProduto.contains("Sacola", ignoreCase = true) -> "🛍️"
-    nomeProduto.contains("Caderno", ignoreCase = true) ||
-        nomeProduto.contains("Apostila", ignoreCase = true) -> "📓"
-    nomeProduto.contains("Tag", ignoreCase = true) -> "🏷️"
-    nomeProduto.contains("Cartão", ignoreCase = true) -> "🪪"
-    nomeProduto.contains("Banner", ignoreCase = true) -> "🖼️"
-    nomeProduto.contains("Adesivo", ignoreCase = true) -> "✨"
-    else -> "🖨️"
+private fun iconeMaterial(tipo: TipoMaterial, nomeProduto: String): String = when (tipo) {
+    TipoMaterial.FOLHA_IMPRESSAO -> "🖨️"
+    TipoMaterial.ADESIVO -> "✨"
+    TipoMaterial.METRAGEM -> "🖼️"
+    TipoMaterial.LOTE_GRAFICO -> if (nomeProduto.contains("Tag", ignoreCase = true)) "🏷️" else "🪪"
+    TipoMaterial.ENCADERNACAO -> "📓"
 }
 
 @Preview(showBackground = true)

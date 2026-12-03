@@ -27,10 +27,10 @@ import br.com.grafica.calculadora.apresentacao.telas.calculadora.componentes.Sec
 import br.com.grafica.calculadora.apresentacao.telas.calculadora.componentes.SecaoDadosCliente
 import br.com.grafica.calculadora.apresentacao.telas.calculadora.componentes.SecaoMedidasEFaixas
 import br.com.grafica.calculadora.apresentacao.telas.calculadora.componentes.SecaoPrazosETaxas
+import br.com.grafica.calculadora.dominio.modelo.Material
 import br.com.grafica.calculadora.dominio.modelo.ModalidadeProducao
-import br.com.grafica.calculadora.dominio.modelo.ModoPrecificacao
 import br.com.grafica.calculadora.dominio.modelo.Orcamento
-import br.com.grafica.calculadora.dominio.modelo.Produto
+import br.com.grafica.calculadora.dominio.modelo.TipoMaterial
 import br.com.grafica.calculadora.nucleo.tema.CorVinhoPrimaria
 import br.com.grafica.calculadora.nucleo.tema.TemaAtelie
 
@@ -144,47 +144,46 @@ fun TelaCalculadoraOrcamento(
 @Composable
 private fun TelaCalculadoraOrcamentoPreview() {
     TemaAtelie {
-        val produto = Produto(
+        val material = Material(
             id = 1,
-            nome = "Cartão de Visita",
-            materialOuPapel = "Couchê",
-            gramatura = "300g",
-            formatoOuTamanho = "9x5cm",
-            acabamentoPadrao = "Colorido",
-            opcoesFaces = "Frente e verso",
-            precoBasePropria = 0.50
+            nome = "Sulfite A4 75g",
+            tipo = TipoMaterial.FOLHA_IMPRESSAO,
+            papel = "Sulfite",
+            gramatura = "75g",
+            formato = "A4",
+            precoBase = 1.00
         )
         TelaCalculadoraOrcamento(
             estado = CalculadoraEstadoUi(
                 nomeCliente = "Mariana Costa",
-                consultaProduto = "Cartão de Visita",
-                produtoSelecionado = produto,
-                produtos = listOf(produto),
-                quantidadeTexto = "100",
+                consultaMaterial = material.nome,
+                materialSelecionado = material,
+                materiais = listOf(material),
+                quantidadeTexto = "50",
                 dataEntregaPrevista = "20/11",
                 orcamentoCalculado = Orcamento(
-                    nomeProduto = produto.nome,
-                    materialEspecificacao = produto.materialOuPapel,
-                    gramaturaEspecificacao = produto.gramatura,
-                    formatoEspecificacao = produto.formatoOuTamanho,
-                    acabamentoEspecificacao = "Colorido",
-                    facesEspecificacao = "Frente e verso",
+                    nomeProduto = material.nome,
+                    tipoMaterial = material.tipo,
+                    materialEspecificacao = material.papel,
+                    gramaturaEspecificacao = material.gramatura,
+                    formatoEspecificacao = material.formato,
+                    corEspecificacao = "Colorido",
+                    acabamentoEspecificacao = "",
+                    facesEspecificacao = "Somente frente",
                     modalidadeProducao = ModalidadeProducao.PROPRIA,
                     nomeFornecedor = null,
                     observacaoDivergenciaMaterial = "",
-                    modoPrecificacao = ModoPrecificacao.UNITARIO_OU_LOTE,
-                    quantidadeSolicitada = 100,
-                    quantidadeEfetiva = 100,
+                    quantidadeSolicitada = 50,
+                    quantidadeEfetiva = 50,
                     quantidadeMinimaExigida = 1,
                     atendeQuantidadeMinima = true,
-                    larguraMetros = 1.0,
-                    alturaMetros = 1.0,
-                    areaMetrosQuadrados = 0.0,
-                    precoUnitarioAplicado = 0.50,
+                    precoUnitarioAplicado = 1.00,
                     descricaoFaixaAplicada = "Unitário",
+                    valorBaseItens = 50.0,
+                    valorAcabamentos = 0.0,
                     subtotalItens = 50.0,
-                    diasProducaoNormal = 2,
-                    diasProducaoEfetivo = 2,
+                    diasProducaoNormal = 1,
+                    diasProducaoEfetivo = 1,
                     dataEntregaPrevista = "20/11",
                     rotuloTaxaUrgencia = null,
                     valorTaxaUrgencia = 0.0,

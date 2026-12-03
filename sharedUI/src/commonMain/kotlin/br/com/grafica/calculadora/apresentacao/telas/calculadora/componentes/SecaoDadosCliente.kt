@@ -88,13 +88,13 @@ fun SecaoDadosCliente(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            OutlinedTextField(
-                value = estado.documentoCliente,
-                onValueChange = { aoEnviarEvento(CalculadoraEventoUi.AlterarDocumentoCliente(it)) },
-                label = { Text("CPF / CNPJ") },
-                modifier = Modifier.weight(1f),
-                singleLine = true
-            )
+//            OutlinedTextField(
+//                value = estado.documentoCliente,
+//                onValueChange = { aoEnviarEvento(CalculadoraEventoUi.AlterarDocumentoCliente(it)) },
+//                label = { Text("CPF / CNPJ") },
+//                modifier = Modifier.weight(1f),
+//                singleLine = true
+//            )
             OutlinedTextField(
                 value = estado.telefoneCliente,
                 onValueChange = { aoEnviarEvento(CalculadoraEventoUi.AlterarTelefoneCliente(it)) },

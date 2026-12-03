@@ -19,18 +19,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.com.grafica.calculadora.dominio.modelo.MetodoEntrega
-import br.com.grafica.calculadora.dominio.modelo.ModalidadeProducao
-import br.com.grafica.calculadora.dominio.modelo.ModoPrecificacao
 import br.com.grafica.calculadora.dominio.modelo.Orcamento
+import br.com.grafica.calculadora.dominio.modelo.TipoMaterial
 import br.com.grafica.calculadora.nucleo.componentes.CartaoGlass
 import br.com.grafica.calculadora.nucleo.tema.CorBrancoSecundaria
 import br.com.grafica.calculadora.nucleo.tema.CorDouradoTerciaria
 import br.com.grafica.calculadora.nucleo.tema.CorEsmeraldaClaro
 import br.com.grafica.calculadora.nucleo.tema.CorVinhoPrimaria
-import br.com.grafica.calculadora.nucleo.tema.TemaAtelie
 import br.com.grafica.calculadora.nucleo.utilitarios.formatarMoedaBr
 
 @Composable
@@ -62,25 +59,63 @@ fun CartaoComprovanteOrcamento(
 
             HorizontalDivider(color = Color.White.copy(alpha = 0.2f))
 
-            LinhaResumoOrcamento("Produto:", orcamento.nomeProduto)
-            LinhaResumoOrcamento(
-                "Material / Gramatura:",
-                "${orcamento.materialEspecificacao} • ${orcamento.gramaturaEspecificacao}"
-            )
-            LinhaResumoOrcamento(
-                "Formato / Acabamento:",
-                "${orcamento.formatoEspecificacao} • ${orcamento.acabamentoEspecificacao} (${orcamento.facesEspecificacao})"
-            )
+            LinhaResumoOrcamento("Item:", "${orcamento.nomeProduto} (${orcamento.tipoMaterial.rotulo})")
+
+            val papelGram = listOf(orcamento.materialEspecificacao, orcamento.gramaturaEspecificacao)
+                .filter { it.isNotBlank() }
+                .joinToString(" • ")
+            if (papelGram.isNotBlank()) {
+                LinhaResumoOrcamento("Papel / Gramatura:", papelGram)
+            }
+
+            val formatoDetalhe = buildString {
+                if (orcamento.formatoEspecificacao.isNotBlank()) append(orcamento.formatoEspecificacao)
+                if (orcamento.larguraCm > 0.0 && orcamento.alturaCm > 0.0) {
+                    if (isNotEmpty()) append(" • ")
+                    append("${orcamento.larguraCm.toInt()}×${orcamento.alturaCm.toInt()} cm")
+                }
+            }
+            if (formatoDetalhe.isNotBlank()) {
+                LinhaResumoOrcamento("Formato / Medidas:", formatoDetalhe)
+            }
+
+            val corEFaces = listOf(orcamento.corEspecificacao, orcamento.facesEspecificacao)
+                .filter { it.isNotBlank() }
+                .joinToString(" • ")
+            if (corEFaces.isNotBlank()) {
+                LinhaResumoOrcamento("Impressão:", corEFaces)
+            }
+
+            if (orcamento.acabamentoEspecificacao.isNotBlank()) {
+                val sufixoValor = if (orcamento.valorAcabamentos > 0.0) {
+                    " (+ ${formatarMoedaBr(orcamento.valorAcabamentos)})"
+                } else ""
+                LinhaResumoOrcamento("Acabamento:", "${orcamento.acabamentoEspecificacao}$sufixoValor")
+            }
+
+            if (orcamento.itensPorFolha > 0 && orcamento.folhasNecessarias > 0) {
+                LinhaResumoOrcamento(
+                    "Aproveitamento:",
+                    "${orcamento.itensPorFolha}/folha • ${orcamento.folhasNecessarias} folha(s) @ ${formatarMoedaBr(orcamento.precoUnitarioAplicado)}"
+                )
+            }
+
+            if (orcamento.tipoMaterial == TipoMaterial.ENCADERNACAO && orcamento.paginas > 0) {
+                LinhaResumoOrcamento("Páginas:", "${orcamento.paginas} págs por exemplar")
+            }
+
             LinhaResumoOrcamento(
                 "Quantidade & Faixa:",
                 "${orcamento.quantidadeEfetiva} un (${orcamento.descricaoFaixaAplicada} @ ${formatarMoedaBr(orcamento.precoUnitarioAplicado)})"
             )
-            LinhaResumoOrcamento("Modalidade:", orcamento.modalidadeProducao.rotulo)
 
-            val fornecedorEscolhido = orcamento.nomeFornecedor
-            if (fornecedorEscolhido != null) {
-                LinhaResumoOrcamento("Fornecedor Escolhido:", fornecedorEscolhido)
+            val origemTexto = if (orcamento.nomeFornecedor != null) {
+                "${orcamento.modalidadeProducao.rotulo} (${orcamento.nomeFornecedor})"
+            } else {
+                orcamento.modalidadeProducao.rotulo
             }
+            LinhaResumoOrcamento("Origem:", origemTexto)
+
             if (orcamento.observacaoDivergenciaMaterial.isNotBlank()) {
                 LinhaResumoOrcamento(
                     "⚠️ Obs. Material:",
@@ -196,49 +231,6 @@ private fun LinhaResumoOrcamento(
             color = corDestaque,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(0.55f)
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun CartaoComprovanteOrcamentoPreview() {
-    TemaAtelie {
-        CartaoComprovanteOrcamento(
-            orcamento = Orcamento(
-                nomeProduto = "Cartão de Visita",
-                materialEspecificacao = "Couchê",
-                gramaturaEspecificacao = "300g",
-                formatoEspecificacao = "9x5cm",
-                acabamentoEspecificacao = "Colorido",
-                facesEspecificacao = "Frente e verso",
-                modalidadeProducao = ModalidadeProducao.PROPRIA,
-                nomeFornecedor = null,
-                observacaoDivergenciaMaterial = "",
-                modoPrecificacao = ModoPrecificacao.UNITARIO_OU_LOTE,
-                quantidadeSolicitada = 100,
-                quantidadeEfetiva = 100,
-                quantidadeMinimaExigida = 1,
-                atendeQuantidadeMinima = true,
-                larguraMetros = 1.0,
-                alturaMetros = 1.0,
-                areaMetrosQuadrados = 0.0,
-                precoUnitarioAplicado = 0.50,
-                descricaoFaixaAplicada = "Unitário",
-                subtotalItens = 50.0,
-                diasProducaoNormal = 2,
-                diasProducaoEfetivo = 2,
-                dataEntregaPrevista = "20/11",
-                rotuloTaxaUrgencia = null,
-                valorTaxaUrgencia = 0.0,
-                valorTaxaEntrega = 15.0,
-                valorAdicionalNoturno = 0.0,
-                totalTaxasAdicionais = 15.0,
-                valorTotalFinal = 65.0
-            ),
-            metodoEntrega = MetodoEntrega.ENTREGA,
-            editandoPedidoExistente = false,
-            aoSalvar = {}
         )
     }
 }

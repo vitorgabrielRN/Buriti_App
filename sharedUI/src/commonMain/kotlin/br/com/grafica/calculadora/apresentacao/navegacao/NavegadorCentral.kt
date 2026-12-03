@@ -98,13 +98,22 @@ private fun ConteudoPrincipalAtelie(
     val estadoCalculadora by calculadoraViewModel.estado.collectAsStateWithLifecycle()
     val estadoCadastros by cadastrosViewModel.estado.collectAsStateWithLifecycle()
 
-    estadoPedidos.pedidoEmEdicao?.let { pedidoEditando ->
+    estadoPedidos.formularioEdicao?.let { formularioEdicao ->
         DialogoEdicaoPedido(
-            pedido = pedidoEditando,
+            formulario = formularioEdicao,
             produtos = estadoPedidos.produtosCatalogo,
             fornecedores = estadoPedidos.fornecedores,
+            aoAtualizarFormulario = {
+                pedidosViewModel.aoReceberEvento(RegistroPedidosEventoUi.AtualizarFormularioEdicao(it))
+            },
+            aoSelecionarProduto = {
+                pedidosViewModel.aoReceberEvento(RegistroPedidosEventoUi.SelecionarProdutoCatalogoNaEdicao(it))
+            },
+            aoAlterarModalidade = {
+                pedidosViewModel.aoReceberEvento(RegistroPedidosEventoUi.AlterarModalidadeNaEdicao(it))
+            },
             aoFechar = { pedidosViewModel.aoReceberEvento(RegistroPedidosEventoUi.FecharEdicaoPedido) },
-            aoSalvar = { pedidosViewModel.aoReceberEvento(RegistroPedidosEventoUi.SalvarPedidoEditado(it)) },
+            aoSalvar = { pedidosViewModel.aoReceberEvento(RegistroPedidosEventoUi.SalvarPedidoEditado) },
             aoExcluir = { pedidosViewModel.aoReceberEvento(RegistroPedidosEventoUi.ExcluirPedido(it)) },
             aoAbrirNaCalculadora = { pedido ->
                 pedidosViewModel.aoReceberEvento(RegistroPedidosEventoUi.FecharEdicaoPedido)
