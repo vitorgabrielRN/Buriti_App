@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
@@ -16,7 +15,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -24,9 +22,9 @@ import br.com.grafica.calculadora.apresentacao.telas.cadastros.componentes.Secao
 import br.com.grafica.calculadora.apresentacao.telas.cadastros.componentes.SecaoCadastroFornecedores
 import br.com.grafica.calculadora.apresentacao.telas.cadastros.componentes.SecaoCadastroMateriais
 import br.com.grafica.calculadora.apresentacao.telas.cadastros.componentes.SecaoTaxasEMeta
-import br.com.grafica.calculadora.nucleo.tema.CorBrancoSecundaria
-import br.com.grafica.calculadora.nucleo.tema.CorVinhoPrimaria
+import br.com.grafica.calculadora.nucleo.componentes.CabecalhoTelaMarca
 import br.com.grafica.calculadora.nucleo.tema.TemaAtelie
+import br.com.grafica.calculadora.nucleo.tema.TemaAtelieTokens
 
 @Composable
 fun TelaCadastros(
@@ -34,6 +32,8 @@ fun TelaCadastros(
     aoEnviarEvento: (CadastrosEventoUi) -> Unit,
     preenchimentoConteudo: PaddingValues = PaddingValues(0.dp)
 ) {
+    val coresSemanticas = TemaAtelieTokens.coresSemanticas
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -41,30 +41,22 @@ fun TelaCadastros(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column {
-            Text(
-                text = "Autonomia Total da Administradora",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = "Painel Gerencial (CRUD)",
-                style = MaterialTheme.typography.displaySmall,
-                color = CorVinhoPrimaria,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        CabecalhoTelaMarca(
+            titulo = "Painel BuritiPrints",
+            subtitulo = "Catálogo, fornecedores e taxas",
+            exibirLogo = true
+        )
 
         if (estado.mensagemFeedback != null) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = Color(0xFFDFF6E8),
+                shape = MaterialTheme.shapes.medium,
+                color = coresSemanticas.sucessoContainer,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
                     text = "✓ ${estado.mensagemFeedback}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF116337),
+                    color = coresSemanticas.sobreSucessoContainer,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(10.dp)
                 )
@@ -73,14 +65,14 @@ fun TelaCadastros(
 
         if (estado.mensagemErro != null) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = Color(0xFFFDE8E8),
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.errorContainer,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
                     text = "⚠ ${estado.mensagemErro}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFFB91C1C),
+                    color = MaterialTheme.colorScheme.onErrorContainer,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(10.dp)
                 )
@@ -95,8 +87,8 @@ fun TelaCadastros(
                     onClick = { aoEnviarEvento(CadastrosEventoUi.SelecionarSubAba(subAba)) },
                     label = { Text(subAba.rotulo) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = CorVinhoPrimaria,
-                        selectedLabelColor = CorBrancoSecundaria
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                     )
                 )
             }
@@ -164,7 +156,7 @@ private fun TelaCadastrosPreview() {
     TemaAtelie {
         TelaCadastros(
             estado = CadastrosEstadoUi(
-                nomeProprietaria = "Ateliê",
+                nomeProprietaria = "BuritiPrints",
                 mesVigente = "Novembro",
                 metaMensal = 4000.0
             ),

@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import br.com.grafica.calculadora.apresentacao.telas.quadro.componentes.ColunaEtapaKanban
 import br.com.grafica.calculadora.dominio.modelo.EtapaPipeline
 import br.com.grafica.calculadora.dominio.modelo.Pedido
-import br.com.grafica.calculadora.nucleo.tema.CorVinhoPrimaria
 import br.com.grafica.calculadora.nucleo.tema.TemaAtelie
 
 @Composable
@@ -50,7 +49,7 @@ fun TelaKanban(
             Text(
                 text = "Pipeline de produção",
                 style = MaterialTheme.typography.displaySmall,
-                color = CorVinhoPrimaria,
+                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold
             )
         }

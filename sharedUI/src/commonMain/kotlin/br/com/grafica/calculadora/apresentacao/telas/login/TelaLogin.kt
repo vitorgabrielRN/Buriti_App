@@ -1,25 +1,23 @@
 package br.com.grafica.calculadora.apresentacao.telas.login
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -30,24 +28,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import br.com.grafica.calculadora.nucleo.tema.CoBranca
+import br.com.grafica.calculadora.nucleo.componentes.LogoBuritiPrints
 import br.com.grafica.calculadora.nucleo.tema.CorBrancoSecundaria
 import br.com.grafica.calculadora.nucleo.tema.CorDouradoTerciaria
-import br.com.grafica.calculadora.nucleo.tema.CorPagamentoPendenteFundo
-import br.com.grafica.calculadora.nucleo.tema.CorPagamentoPendenteTexto
 import br.com.grafica.calculadora.nucleo.tema.CorVinhoPrimaria
 import br.com.grafica.calculadora.nucleo.tema.CorVinhoProfundo
 import br.com.grafica.calculadora.nucleo.tema.TemaAtelie
-import calculadora.sharedui.generated.resources.Res
-import calculadora.sharedui.generated.resources.logo_colorida
-import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun TelaLogin(
@@ -67,28 +59,20 @@ fun TelaLogin(
     ) {
         Column(
             modifier = Modifier
+                .widthIn(max = 460.dp)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Surface(
-                color = CorDouradoTerciaria.copy(alpha = 0.2f),
-                shape = CircleShape
-            ) {
-
-                Image(
-                    painter = painterResource(Res.drawable.logo_colorida),
-                    contentDescription = "Logo do aplicativo",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(100.dp)
-                )
-
-
-            }
+            LogoBuritiPrints(
+                tamanho = 112.dp,
+                shape = RoundedCornerShape(28.dp),
+                paddingInterno = 8.dp
+            )
 
             Text(
-                text = if (estado.modoCadastro) "Criar conta do Buriti" else "Acesse sua grafica",
+                text = if (estado.modoCadastro) "Criar conta — BuritiPrints" else "BuritiPrints",
                 style = MaterialTheme.typography.headlineMedium,
                 color = CorBrancoSecundaria,
                 fontWeight = FontWeight.ExtraBold,
@@ -99,18 +83,18 @@ fun TelaLogin(
                 text = if (estado.modoCadastro)
                     "Configure seu perfil local para personalizar metas, faturamento e orçamentos."
                 else
-                    "Entre com seu e-mail/login e senha cadastrados.",
+                    "Acesse sua gráfica com e-mail/login e senha cadastrados.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = CorBrancoSecundaria.copy(alpha = 0.8f),
+                color = CorBrancoSecundaria.copy(alpha = 0.82f),
                 textAlign = TextAlign.Center
             )
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
-                color = CoBranca,
-                tonalElevation = 6.dp,
-                shadowElevation = 10.dp
+                shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                tonalElevation = 2.dp,
+                shadowElevation = 6.dp
             ) {
                 Column(
                     modifier = Modifier.padding(22.dp),
@@ -118,14 +102,14 @@ fun TelaLogin(
                 ) {
                     if (estado.mensagemErro != null) {
                         Surface(
-                            color = CorPagamentoPendenteFundo,
-                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = MaterialTheme.shapes.medium,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
                                 text = estado.mensagemErro,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = CorPagamentoPendenteTexto,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.padding(12.dp)
                             )
@@ -136,7 +120,7 @@ fun TelaLogin(
                         OutlinedTextField(
                             value = estado.nome,
                             onValueChange = { aoEnviarEvento(LoginEventoUi.AlterarNome(it)) },
-                            label = { Text("Seu nome ou nome do Ateliê") },
+                            label = { Text("Seu nome ou nome da gráfica") },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
@@ -161,30 +145,6 @@ fun TelaLogin(
                         singleLine = true
                     )
 
-                    if (estado.modoCadastro) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-//                            OutlinedTextField(
-//                                value = estado.mesVigente,
-//                                onValueChange = { aoEnviarEvento(LoginEventoUi.AlterarMesVigente(it)) },
-//                                label = { Text("Mês vigente") },
-//                                modifier = Modifier.weight(1f),
-//                                singleLine = true
-//                            )
-//                            OutlinedTextField(
-//                                value = estado.metaMensalTexto,
-//                                onValueChange = { aoEnviarEvento(LoginEventoUi.AlterarMetaMensal(it)) },
-//                                label = { Text("Meta (R$)") },
-//                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-//                                modifier = Modifier.weight(1f),
-//                                singleLine = true
-//                            )
-                        }
-                    }
-
-
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Button(
@@ -192,11 +152,11 @@ fun TelaLogin(
                         enabled = !estado.carregando,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp),
-                        shape = RoundedCornerShape(14.dp),
+                            .heightIn(min = 52.dp),
+                        shape = MaterialTheme.shapes.large,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = CorVinhoPrimaria,
-                            contentColor = CorBrancoSecundaria
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         )
                     ) {
                         if (estado.carregando) {
@@ -207,24 +167,25 @@ fun TelaLogin(
                             )
                         } else {
                             Text(
-                                text = if (estado.modoCadastro) "Cadastrar e Entrar" else "Entrar na conta",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = CorBrancoSecundaria,
+                                text = if (estado.modoCadastro) "Cadastrar e Entrar" else "Entrar",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
 
                     TextButton(
                         onClick = { aoEnviarEvento(LoginEventoUi.AlternarModoCadastro) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
                     ) {
                         Text(
                             text = if (estado.modoCadastro)
                                 "Já tem uma conta? Faça login"
                             else
                                 "Primeiro acesso? Criar conta",
-                            color = CorVinhoPrimaria,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold
                         )
                     }

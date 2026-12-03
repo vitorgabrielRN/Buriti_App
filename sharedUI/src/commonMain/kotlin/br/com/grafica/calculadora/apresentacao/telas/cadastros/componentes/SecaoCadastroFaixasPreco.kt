@@ -28,7 +28,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -39,9 +38,6 @@ import br.com.grafica.calculadora.dominio.modelo.Faces
 import br.com.grafica.calculadora.dominio.modelo.FaixaPreco
 import br.com.grafica.calculadora.dominio.modelo.Material
 import br.com.grafica.calculadora.dominio.modelo.TipoMaterial
-import br.com.grafica.calculadora.nucleo.tema.CorBrancoSecundaria
-import br.com.grafica.calculadora.nucleo.tema.CorDouradoTerciaria
-import br.com.grafica.calculadora.nucleo.tema.CorVinhoPrimaria
 import br.com.grafica.calculadora.nucleo.utilitarios.formatarMoedaBr
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -65,7 +61,7 @@ fun SecaoCadastroFaixasPreco(
         item {
             Card(
                 shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = CorBrancoSecundaria)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -74,7 +70,7 @@ fun SecaoCadastroFaixasPreco(
                     Text(
                         text = "Faixas de Preço por Quantidade",
                         style = MaterialTheme.typography.titleMedium,
-                        color = CorVinhoPrimaria,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
@@ -90,8 +86,8 @@ fun SecaoCadastroFaixasPreco(
                                 onClick = { aoAtualizarFormulario(formulario.copy(materialSelecionadoId = mat.id)) },
                                 label = { Text(mat.nome) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = CorVinhoPrimaria,
-                                    selectedLabelColor = CorBrancoSecundaria
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                                 )
                             )
                         }
@@ -105,8 +101,8 @@ fun SecaoCadastroFaixasPreco(
                                 onClick = { aoAtualizarFormulario(formulario.copy(cor = null)) },
                                 label = { Text("Qualquer cor") },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = CorDouradoTerciaria,
-                                    selectedLabelColor = CorVinhoPrimaria
+                                    selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer
                                 )
                             )
                             CorImpressao.entries.forEach { cor ->
@@ -115,8 +111,8 @@ fun SecaoCadastroFaixasPreco(
                                     onClick = { aoAtualizarFormulario(formulario.copy(cor = cor)) },
                                     label = { Text(cor.rotulo) },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = CorDouradoTerciaria,
-                                        selectedLabelColor = CorVinhoPrimaria
+                                        selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer
                                     )
                                 )
                             }
@@ -131,8 +127,8 @@ fun SecaoCadastroFaixasPreco(
                                 onClick = { aoAtualizarFormulario(formulario.copy(faces = null)) },
                                 label = { Text("Qualquer face") },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = CorDouradoTerciaria,
-                                    selectedLabelColor = CorVinhoPrimaria
+                                    selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer
                                 )
                             )
                             Faces.entries.forEach { face ->
@@ -141,8 +137,8 @@ fun SecaoCadastroFaixasPreco(
                                     onClick = { aoAtualizarFormulario(formulario.copy(faces = face)) },
                                     label = { Text(face.rotulo) },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = CorDouradoTerciaria,
-                                        selectedLabelColor = CorVinhoPrimaria
+                                        selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer
                                     )
                                 )
                             }
@@ -195,7 +191,10 @@ fun SecaoCadastroFaixasPreco(
 
                     Button(
                         onClick = aoSalvarFaixa,
-                        colors = ButtonDefaults.buttonColors(containerColor = CorVinhoPrimaria),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         modifier = Modifier.align(Alignment.End)
                     ) {
                         Text("Adicionar Faixa")
@@ -207,7 +206,7 @@ fun SecaoCadastroFaixasPreco(
         items(faixas, key = { it.id }) { faixa ->
             Card(
                 shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = CorBrancoSecundaria)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
             ) {
                 Row(
                     modifier = Modifier
@@ -232,7 +231,7 @@ fun SecaoCadastroFaixasPreco(
                         Text(
                             text = if (tags.isNotBlank()) "Faixa $textoFaixa · $tags" else "Faixa $textoFaixa",
                             fontWeight = FontWeight.Bold,
-                            color = CorVinhoPrimaria
+                            color = MaterialTheme.colorScheme.primary
                         )
                         val unidade = if (faixa.precoPorLoteFechado) "lote" else (tipo?.rotuloUnidadePreco ?: "un")
                         Text(
@@ -241,7 +240,7 @@ fun SecaoCadastroFaixasPreco(
                         )
                     }
                     TextButton(onClick = { aoExcluirFaixa(faixa) }) {
-                        Text("Remover", color = Color(0xFFB91C1C))
+                        Text("Remover", color = MaterialTheme.colorScheme.error)
                     }
                 }
             }

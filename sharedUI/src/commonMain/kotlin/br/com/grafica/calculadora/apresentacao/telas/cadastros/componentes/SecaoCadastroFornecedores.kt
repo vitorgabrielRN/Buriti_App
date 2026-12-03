@@ -35,10 +35,8 @@ import br.com.grafica.calculadora.apresentacao.telas.cadastros.FormularioFornece
 import br.com.grafica.calculadora.dominio.modelo.Fornecedor
 import br.com.grafica.calculadora.dominio.modelo.Material
 import br.com.grafica.calculadora.dominio.modelo.OfertaFornecedor
-import br.com.grafica.calculadora.nucleo.tema.CorBrancoSecundaria
-import br.com.grafica.calculadora.nucleo.tema.CorDouradoTerciaria
-import br.com.grafica.calculadora.nucleo.tema.CorVinhoPrimaria
 import br.com.grafica.calculadora.nucleo.tema.TemaAtelie
+import br.com.grafica.calculadora.nucleo.tema.TemaAtelieTokens
 import br.com.grafica.calculadora.nucleo.utilitarios.formatarMoedaBr
 
 @Composable
@@ -62,7 +60,7 @@ fun SecaoCadastroFornecedores(
         item {
             Card(
                 shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = CorBrancoSecundaria)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -71,7 +69,7 @@ fun SecaoCadastroFornecedores(
                     Text(
                         text = "Gráficas Parceiras (Terceirização)",
                         style = MaterialTheme.typography.titleMedium,
-                        color = CorVinhoPrimaria,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -92,7 +90,10 @@ fun SecaoCadastroFornecedores(
                     }
                     Button(
                         onClick = aoSalvarFornecedor,
-                        colors = ButtonDefaults.buttonColors(containerColor = CorVinhoPrimaria),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         modifier = Modifier.align(Alignment.End)
                     ) {
                         Text("Adicionar Fornecedor")
@@ -107,13 +108,13 @@ fun SecaoCadastroFornecedores(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(forn.nome, fontWeight = FontWeight.Bold, color = CorVinhoPrimaria)
+                                Text(forn.nome, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                                 if (forn.contatoOuObservacoes.isNotBlank()) {
                                     Text(forn.contatoOuObservacoes, style = MaterialTheme.typography.bodySmall)
                                 }
                             }
                             TextButton(onClick = { aoExcluirFornecedor(forn) }) {
-                                Text("Remover", color = Color(0xFFB91C1C))
+                                Text("Remover", color = MaterialTheme.colorScheme.error)
                             }
                         }
                     }
@@ -124,7 +125,7 @@ fun SecaoCadastroFornecedores(
         item {
             Card(
                 shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = CorBrancoSecundaria)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -134,7 +135,7 @@ fun SecaoCadastroFornecedores(
                         text = if (formulario.ofertaEmEdicao) "Editar Vínculo #${formulario.idOfertaEmEdicao}"
                         else "Vincular Preço de Fornecedor ao Produto",
                         style = MaterialTheme.typography.titleMedium,
-                        color = CorVinhoPrimaria,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
 
@@ -146,8 +147,8 @@ fun SecaoCadastroFornecedores(
                                 onClick = { aoAtualizarFormulario(formulario.copy(fornecedorSelecionadoId = forn.id)) },
                                 label = { Text(forn.nome) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = CorDouradoTerciaria,
-                                    selectedLabelColor = CorVinhoPrimaria
+                                    selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer
                                 )
                             )
                         }
@@ -161,8 +162,8 @@ fun SecaoCadastroFornecedores(
                                 onClick = { aoAtualizarFormulario(formulario.copy(materialSelecionadoId = mat.id)) },
                                 label = { Text(mat.nome) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = CorVinhoPrimaria,
-                                    selectedLabelColor = CorBrancoSecundaria
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                                 )
                             )
                         }
@@ -223,7 +224,10 @@ fun SecaoCadastroFornecedores(
 
                     Button(
                         onClick = aoSalvarOferta,
-                        colors = ButtonDefaults.buttonColors(containerColor = CorVinhoPrimaria),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         modifier = Modifier.align(Alignment.End)
                     ) {
                         Text(if (formulario.ofertaEmEdicao) "Atualizar Oferta" else "Salvar Vínculo de Fornecedor")
@@ -236,7 +240,7 @@ fun SecaoCadastroFornecedores(
             val nomeMat = materiais.find { it.id == oferta.materialId }?.nome ?: "Material #${oferta.materialId}"
             Card(
                 shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = CorBrancoSecundaria)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
             ) {
                 Row(
                     modifier = Modifier
@@ -249,7 +253,7 @@ fun SecaoCadastroFornecedores(
                         Text(
                             text = "${oferta.nomeFornecedor} -> $nomeMat",
                             style = MaterialTheme.typography.titleSmall,
-                            color = CorVinhoPrimaria,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
@@ -260,16 +264,16 @@ fun SecaoCadastroFornecedores(
                             Text(
                                 text = "Obs: ${oferta.observacaoDivergenciaMaterial}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFF855700)
+                                color = TemaAtelieTokens.coresSemanticas.sobreAlertaContainer
                             )
                         }
                     }
                     Row {
                         TextButton(onClick = { aoEditarOferta(oferta) }) {
-                            Text("Editar", color = CorVinhoPrimaria, fontWeight = FontWeight.Bold)
+                            Text("Editar", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                         }
                         TextButton(onClick = { aoExcluirOferta(oferta) }) {
-                            Text("Excluir", color = Color(0xFFB91C1C))
+                            Text("Excluir", color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }

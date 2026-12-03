@@ -1,18 +1,28 @@
 package br.com.grafica.calculadora.apresentacao.telas.inicio
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,18 +30,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.com.grafica.calculadora.apresentacao.telas.inicio.componentes.GavetaDemandas
-import androidx.compose.ui.tooling.preview.Preview
 import br.com.grafica.calculadora.dominio.modelo.EtapaPipeline
 import br.com.grafica.calculadora.dominio.modelo.Pedido
-import br.com.grafica.calculadora.nucleo.tema.TemaAtelie
-import br.com.grafica.calculadora.nucleo.componentes.CartaoFaturamentoEstudio
 import br.com.grafica.calculadora.nucleo.componentes.CartaoMetaMensal
-import br.com.grafica.calculadora.nucleo.tema.CorBrancoSecundaria
-import br.com.grafica.calculadora.nucleo.tema.CorVinhoContainer
-import br.com.grafica.calculadora.nucleo.tema.CorVinhoPrimaria
+import br.com.grafica.calculadora.nucleo.componentes.LogoBuritiPrints
+import br.com.grafica.calculadora.nucleo.tema.TemaAtelie
+import br.com.grafica.calculadora.nucleo.tema.TemaAtelieTokens
+import br.com.grafica.calculadora.nucleo.utilitarios.formatarMoedaBr
 
 @Composable
 fun TelaInicio(
@@ -44,6 +56,8 @@ fun TelaInicio(
     aoSelecionarPedido: (Pedido) -> Unit,
     preenchimentoConteudo: PaddingValues = PaddingValues(0.dp)
 ) {
+    val coresSemanticas = TemaAtelieTokens.coresSemanticas
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -72,10 +86,37 @@ fun TelaInicio(
                 }
 
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        CartaoMetaMensal(
-                            faturamentoAcumulado = estado.faturamentoMensal,
-                            metaMensal = estado.metaMensal
+                    CartaoMetaMensal(
+                        faturamentoAcumulado = estado.faturamentoMensal,
+                        metaMensal = estado.metaMensal
+                    )
+                }
+
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        CartaoIndicadorHome(
+                            titulo = "Pedidos finalizados",
+                            valor = estado.pedidosConcluidos.toString(),
+                            apoio = "de ${estado.totalPedidosRegistrados} no total",
+                            icone = Icons.Rounded.CheckCircle,
+                            corIconeFundo = coresSemanticas.sucessoContainer,
+                            corIcone = coresSemanticas.sobreSucessoContainer,
+                            aoClicar = aoIrParaPedidos,
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        CartaoIndicadorHome(
+                            titulo = "A receber",
+                            valor = formatarMoedaBr(estado.valorAReceber),
+                            apoio = "pendentes",
+                            icone = Icons.Rounded.Payments,
+                            corIconeFundo = MaterialTheme.colorScheme.tertiaryContainer,
+                            corIcone = MaterialTheme.colorScheme.onTertiaryContainer,
+                            aoClicar = aoIrParaPedidos,
+                            modifier = Modifier.weight(1f)
                         )
                     }
                 }
@@ -92,64 +133,129 @@ private fun CabecalhoInicio(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(CorVinhoContainer)
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = mesVigente.uppercase(),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = CorVinhoPrimaria,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+        LogoBuritiPrints(
+            tamanho = 48.dp,
+            shape = RoundedCornerShape(14.dp),
+            paddingInterno = 4.dp,
+            descricaoConteudo = null
+        )
 
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(CorVinhoPrimaria)
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                ) {
-                }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.primaryContainer
+            ) {
+                Text(
+                    text = mesVigente.uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                )
             }
 
             Text(
                 text = saudacao,
-                style = MaterialTheme.typography.displaySmall,
-                color = CorVinhoPrimaria,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
 
-        Surface(
-            shape = RoundedCornerShape(0.dp),
-            color = CorBrancoSecundaria,
-            shadowElevation = 50.dp,
-            modifier = Modifier
-                .clip(RoundedCornerShape(14.dp))
-                .clickable { aoSair() }.size(50.dp)
+        FilledTonalButton(
+            onClick = aoSair,
+            shape = MaterialTheme.shapes.medium,
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.heightIn(min = 48.dp)
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = "Sair",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = CorVinhoPrimaria,
-                    fontWeight = FontWeight.Bold,
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.Logout,
+                contentDescription = "Sair da conta",
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = "Sair",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+    }
+}
 
+@Composable
+private fun CartaoIndicadorHome(
+    titulo: String,
+    valor: String,
+    apoio: String,
+    icone: ImageVector,
+    corIconeFundo: Color,
+    corIcone: Color,
+    aoClicar: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    ElevatedCard(
+        onClick = aoClicar,
+        modifier = modifier,
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+        ),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(corIconeFundo),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icone,
+                    contentDescription = null,
+                    tint = corIcone,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = titulo,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = valor,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = apoio,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -162,12 +268,13 @@ private fun TelaInicioPreview() {
     TemaAtelie {
         TelaInicio(
             estado = InicioEstadoUi(
-                nomeProprietaria = "Ateliê Criativo",
+                nomeProprietaria = "BuritiPrints",
                 mesVigente = "Novembro",
-                saudacao = "Olá, Ateliê Criativo",
+                saudacao = "Olá, BuritiPrints",
                 metaMensal = 5000.0,
                 faturamentoMensal = 2450.0,
                 pedidosConcluidos = 8,
+                totalPedidosRegistrados = 12,
                 valorAReceber = 1200.0,
                 demandasPrioritarias = listOf(
                     Pedido(
@@ -180,8 +287,7 @@ private fun TelaInicioPreview() {
                         especificacaoAcabamento = "Hot Stamping",
                         especificacaoFaces = "Frente",
                         valorTotalFinal = 450.0,
-                        etapaPipeline = EtapaPipeline.ORCAMENTO,
-
+                        etapaPipeline = EtapaPipeline.ORCAMENTO
                     )
                 )
             ),
@@ -190,8 +296,7 @@ private fun TelaInicioPreview() {
             aoIrParaQuadro = {},
             aoIrParaPedidos = {},
             aoIrParaCadastros = {},
-            aoSelecionarPedido = {} ,
-
+            aoSelecionarPedido = {}
         )
     }
 }

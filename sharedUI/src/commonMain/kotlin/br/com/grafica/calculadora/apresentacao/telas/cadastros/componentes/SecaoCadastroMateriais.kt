@@ -29,7 +29,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -38,9 +37,6 @@ import br.com.grafica.calculadora.dominio.modelo.CampoMaterial
 import br.com.grafica.calculadora.dominio.modelo.CobrancaAcabamento
 import br.com.grafica.calculadora.dominio.modelo.Material
 import br.com.grafica.calculadora.dominio.modelo.TipoMaterial
-import br.com.grafica.calculadora.nucleo.tema.CorBrancoSecundaria
-import br.com.grafica.calculadora.nucleo.tema.CorDouradoTerciaria
-import br.com.grafica.calculadora.nucleo.tema.CorVinhoPrimaria
 import br.com.grafica.calculadora.nucleo.utilitarios.formatarMoedaBr
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -70,9 +66,9 @@ fun SecaoCadastroMateriais(
     ) {
         item {
             Card(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = CorBrancoSecundaria),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -82,7 +78,7 @@ fun SecaoCadastroMateriais(
                         text = if (formulario.emEdicao) "Editar Material #${formulario.idEmEdicao}"
                         else "Cadastrar Material (Produção Própria)",
                         style = MaterialTheme.typography.titleMedium,
-                        color = CorVinhoPrimaria,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
 
@@ -101,8 +97,8 @@ fun SecaoCadastroMateriais(
                                 onClick = { aoSelecionarTipo(opcaoTipo) },
                                 label = { Text(opcaoTipo.rotulo) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = CorVinhoPrimaria,
-                                    selectedLabelColor = CorBrancoSecundaria
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                                 )
                             )
                         }
@@ -164,8 +160,8 @@ fun SecaoCadastroMateriais(
                                 onClick = { aoAplicarFormatoFolha("A4", "21", "29.7") },
                                 label = { Text("A4 (21×29,7)") },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = CorDouradoTerciaria,
-                                    selectedLabelColor = CorVinhoPrimaria
+                                    selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer
                                 )
                             )
                             FilterChip(
@@ -173,8 +169,8 @@ fun SecaoCadastroMateriais(
                                 onClick = { aoAplicarFormatoFolha("A3", "29.7", "42") },
                                 label = { Text("A3 (29,7×42)") },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = CorDouradoTerciaria,
-                                    selectedLabelColor = CorVinhoPrimaria
+                                    selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer
                                 )
                             )
                         }
@@ -255,7 +251,7 @@ fun SecaoCadastroMateriais(
                         Text(
                             text = tituloExtras,
                             style = MaterialTheme.typography.labelMedium,
-                            color = CorVinhoPrimaria,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
                         )
 
@@ -289,8 +285,8 @@ fun SecaoCadastroMateriais(
                                         onClick = { aoAtualizarFormulario(formulario.copy(novoExtraCobranca = cobr)) },
                                         label = { Text(cobr.rotulo, style = MaterialTheme.typography.labelSmall) },
                                         colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = CorDouradoTerciaria,
-                                            selectedLabelColor = CorVinhoPrimaria
+                                            selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                            selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer
                                         )
                                     )
                                 }
@@ -312,7 +308,7 @@ fun SecaoCadastroMateriais(
                                     modifier = Modifier.weight(1f)
                                 )
                                 TextButton(onClick = { aoRemoverExtra(idx) }) {
-                                    Text("Remover", color = Color(0xFFB91C1C))
+                                    Text("Remover", color = MaterialTheme.colorScheme.error)
                                 }
                             }
                         }
@@ -332,7 +328,10 @@ fun SecaoCadastroMateriais(
                         }
                         Button(
                             onClick = aoSalvarMaterial,
-                            colors = ButtonDefaults.buttonColors(containerColor = CorVinhoPrimaria)
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            )
                         ) {
                             Text(if (formulario.emEdicao) "Atualizar Material" else "Salvar Material")
                         }
@@ -349,7 +348,7 @@ fun SecaoCadastroMateriais(
                     Text(
                         text = "${grupoTipo.rotulo} (${listaDoTipo.size})",
                         style = MaterialTheme.typography.titleSmall,
-                        color = CorVinhoPrimaria,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 6.dp, start = 4.dp)
                     )
@@ -357,9 +356,13 @@ fun SecaoCadastroMateriais(
 
                 items(listaDoTipo, key = { it.id }) { mat ->
                     Card(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = MaterialTheme.shapes.large,
                         colors = CardDefaults.cardColors(
-                            containerColor = if (mat.ativo) CorBrancoSecundaria else Color(0xFFF3F0EE)
+                            containerColor = if (mat.ativo) {
+                                MaterialTheme.colorScheme.surfaceContainerLowest
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerHigh
+                            }
                         )
                     ) {
                         Column(
@@ -376,19 +379,19 @@ fun SecaoCadastroMateriais(
                                 Text(
                                     text = mat.nome,
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = if (mat.ativo) CorVinhoPrimaria else Color.Gray,
+                                    color = if (mat.ativo) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.weight(1f)
                                 )
                                 if (!mat.ativo) {
                                     Surface(
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = Color(0xFFE5E7EB)
+                                        shape = MaterialTheme.shapes.small,
+                                        color = MaterialTheme.colorScheme.surfaceVariant
                                     ) {
                                         Text(
                                             text = "Inativo",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = Color.DarkGray,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                         )
                                     }
@@ -409,7 +412,7 @@ fun SecaoCadastroMateriais(
                             Text(
                                 text = "Base: ${formatarMoedaBr(mat.precoBase)} ${mat.tipo.rotuloUnidadePreco} • Prazo ${mat.diasProducao}d",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = CorVinhoPrimaria
+                                color = MaterialTheme.colorScheme.primary
                             )
 
                             Row(
@@ -417,16 +420,16 @@ fun SecaoCadastroMateriais(
                                 horizontalArrangement = Arrangement.End
                             ) {
                                 TextButton(onClick = { aoEditarMaterial(mat) }) {
-                                    Text("Editar", color = CorVinhoPrimaria, fontWeight = FontWeight.Bold)
+                                    Text("Editar", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                                 }
                                 TextButton(onClick = { aoDuplicarMaterial(mat) }) {
-                                    Text("Duplicar", color = CorVinhoPrimaria)
+                                    Text("Duplicar", color = MaterialTheme.colorScheme.primary)
                                 }
                                 TextButton(onClick = { aoAlternarAtivo(mat) }) {
-                                    Text(if (mat.ativo) "Desativar" else "Ativar", color = Color(0xFF4B5563))
+                                    Text(if (mat.ativo) "Desativar" else "Ativar", color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 TextButton(onClick = { aoExcluirMaterial(mat) }) {
-                                    Text("Excluir", color = Color(0xFFB91C1C))
+                                    Text("Excluir", color = MaterialTheme.colorScheme.error)
                                 }
                             }
                         }

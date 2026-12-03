@@ -43,7 +43,7 @@ class InicioViewModel(
                 materialRepositorio.observarTodosMateriais(),
                 fornecedorRepositorio.observarTodosFornecedores()
             ) { pedidos, usuario, materiais, fornecedores ->
-                val nome = usuario?.nome?.takeIf { it.isNotBlank() } ?: "Ateliê"
+                val nome = usuario?.nome?.takeIf { it.isNotBlank() } ?: "BuritiPrints"
                 val meta = usuario?.metaMensal ?: 0.0
                 val mes = usuario?.mesVigente?.takeIf { it.isNotBlank() } ?: "Mês Atual"
                 val modoEstudio = usuario?.modoEstudioAtivo ?: true

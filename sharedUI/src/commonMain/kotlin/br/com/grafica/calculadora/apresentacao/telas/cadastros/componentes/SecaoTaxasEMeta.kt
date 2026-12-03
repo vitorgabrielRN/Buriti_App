@@ -35,9 +35,6 @@ import androidx.compose.ui.unit.dp
 import br.com.grafica.calculadora.apresentacao.telas.cadastros.FormularioTaxaMetaUi
 import br.com.grafica.calculadora.dominio.modelo.TaxaAdicional
 import br.com.grafica.calculadora.dominio.modelo.TipoTaxa
-import br.com.grafica.calculadora.nucleo.tema.CorBrancoSecundaria
-import br.com.grafica.calculadora.nucleo.tema.CorDouradoTerciaria
-import br.com.grafica.calculadora.nucleo.tema.CorVinhoPrimaria
 import br.com.grafica.calculadora.nucleo.tema.TemaAtelie
 import br.com.grafica.calculadora.nucleo.utilitarios.formatarMoedaBr
 
@@ -61,7 +58,7 @@ fun SecaoTaxasEMeta(
         item {
             Card(
                 shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = CorBrancoSecundaria)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -70,7 +67,7 @@ fun SecaoTaxasEMeta(
                     Text(
                         text = "Meta Mensal & Identidade do Dashboard",
                         style = MaterialTheme.typography.titleMedium,
-                        color = CorVinhoPrimaria,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -99,7 +96,10 @@ fun SecaoTaxasEMeta(
                     )
                     Button(
                         onClick = aoAtualizarMeta,
-                        colors = ButtonDefaults.buttonColors(containerColor = CorVinhoPrimaria),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         modifier = Modifier.align(Alignment.End)
                     ) {
                         Text("Salvar Meta Mensal")
@@ -111,7 +111,7 @@ fun SecaoTaxasEMeta(
         item {
             Card(
                 shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = CorBrancoSecundaria)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -121,7 +121,7 @@ fun SecaoTaxasEMeta(
                         text = if (formulario.taxaEmEdicao) "Editar Taxa #${formulario.idTaxaEmEdicao}"
                         else "Configurar Taxa Adicional (R$ ou %)",
                         style = MaterialTheme.typography.titleMedium,
-                        color = CorVinhoPrimaria,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
 
@@ -132,8 +132,8 @@ fun SecaoTaxasEMeta(
                                 onClick = { aoSelecionarTipoTaxa(tipo) },
                                 label = { Text(tipo.rotulo) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = CorDouradoTerciaria,
-                                    selectedLabelColor = CorVinhoPrimaria
+                                    selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer
                                 )
                             )
                         }
@@ -183,7 +183,10 @@ fun SecaoTaxasEMeta(
 
                     Button(
                         onClick = aoSalvarTaxa,
-                        colors = ButtonDefaults.buttonColors(containerColor = CorVinhoPrimaria),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         modifier = Modifier.align(Alignment.End)
                     ) {
                         Text(if (formulario.taxaEmEdicao) "Atualizar Regra de Taxa" else "Salvar Regra de Taxa")
@@ -195,7 +198,7 @@ fun SecaoTaxasEMeta(
         items(taxasAdicionais, key = { it.id }) { taxa ->
             Card(
                 shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = CorBrancoSecundaria)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
             ) {
                 Row(
                     modifier = Modifier
@@ -208,7 +211,7 @@ fun SecaoTaxasEMeta(
                         Text(
                             text = taxa.nome,
                             style = MaterialTheme.typography.titleSmall,
-                            color = CorVinhoPrimaria,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
                         )
                         val valorFormatado = if (taxa.emPercentual) {
@@ -223,10 +226,10 @@ fun SecaoTaxasEMeta(
                     }
                     Row {
                         TextButton(onClick = { aoEditarTaxa(taxa) }) {
-                            Text("Editar", color = CorVinhoPrimaria, fontWeight = FontWeight.Bold)
+                            Text("Editar", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                         }
                         TextButton(onClick = { aoExcluirTaxa(taxa) }) {
-                            Text("Excluir", color = Color(0xFFB91C1C))
+                            Text("Excluir", color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }

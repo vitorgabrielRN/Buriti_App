@@ -33,10 +33,6 @@ import br.com.grafica.calculadora.apresentacao.telas.pedidos.componentes.LinhaTa
 import br.com.grafica.calculadora.dominio.modelo.EtapaPipeline
 import br.com.grafica.calculadora.dominio.modelo.Pedido
 import br.com.grafica.calculadora.dominio.modelo.StatusPagamento
-import br.com.grafica.calculadora.nucleo.tema.CorBrancoSecundaria
-import br.com.grafica.calculadora.nucleo.tema.CorContornoSutil
-import br.com.grafica.calculadora.nucleo.tema.CorVinhoContainer
-import br.com.grafica.calculadora.nucleo.tema.CorVinhoPrimaria
 import br.com.grafica.calculadora.nucleo.tema.TemaAtelie
 import br.com.grafica.calculadora.nucleo.utilitarios.formatarMoedaBr
 
@@ -66,19 +62,19 @@ fun TelaRegistroPedidos(
                 Text(
                     text = "Pedidos",
                     style = MaterialTheme.typography.displaySmall,
-                    color = CorVinhoPrimaria,
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(CorVinhoContainer)
+                        .background(MaterialTheme.colorScheme.primaryContainer)
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = estado.pedidosFiltrados.size.toString(),
                         style = MaterialTheme.typography.titleSmall,
-                        color = CorVinhoPrimaria,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -89,20 +85,20 @@ fun TelaRegistroPedidos(
                     .clip(RoundedCornerShape(50))
                     .clickable { aoEnviarEvento(RegistroPedidosEventoUi.AlternarOrdenacaoPagamento) },
                 shape = RoundedCornerShape(50),
-                color = CorBrancoSecundaria,
-                shadowElevation = 2.dp
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                shadowElevation = 1.dp
             ) {
                 Row(
                     modifier = Modifier
-                        .border(1.dp, CorContornoSutil, RoundedCornerShape(50))
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(50))
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
                         text = "↓↑ Pagamento",
                         style = MaterialTheme.typography.labelLarge,
-                        color = CorVinhoPrimaria,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -119,13 +115,13 @@ fun TelaRegistroPedidos(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            shape = RoundedCornerShape(20.dp),
-            color = CorBrancoSecundaria,
-            shadowElevation = 3.dp
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+            shadowElevation = 2.dp
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 CabecalhoColunasTabelaPedidos()
-                HorizontalDivider(color = CorContornoSutil.copy(alpha = 0.6f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
 
                 LazyColumn(
                     modifier = Modifier
@@ -137,15 +133,15 @@ fun TelaRegistroPedidos(
                             pedido = pedido,
                             aoClicar = { aoClicarPedido(pedido) }
                         )
-                        HorizontalDivider(color = CorContornoSutil.copy(alpha = 0.35f))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                     }
                 }
 
-                HorizontalDivider(color = CorContornoSutil)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0xFFFAF7F9))
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -153,13 +149,13 @@ fun TelaRegistroPedidos(
                     Text(
                         text = "Total",
                         style = MaterialTheme.typography.titleMedium,
-                        color = Color(0xFF334155),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
                         text = formatarMoedaBr(estado.somaTotalFiltrada),
                         style = MaterialTheme.typography.titleLarge,
-                        color = CorVinhoPrimaria,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
                 }

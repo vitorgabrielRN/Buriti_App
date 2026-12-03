@@ -31,8 +31,8 @@ import br.com.grafica.calculadora.dominio.modelo.Material
 import br.com.grafica.calculadora.dominio.modelo.ModalidadeProducao
 import br.com.grafica.calculadora.dominio.modelo.Orcamento
 import br.com.grafica.calculadora.dominio.modelo.TipoMaterial
-import br.com.grafica.calculadora.nucleo.tema.CorVinhoPrimaria
 import br.com.grafica.calculadora.nucleo.tema.TemaAtelie
+import br.com.grafica.calculadora.nucleo.tema.TemaAtelieTokens
 
 @Composable
 fun TelaCalculadoraOrcamento(
@@ -61,11 +61,11 @@ fun TelaCalculadoraOrcamento(
                         else
                             "Novo Orçamento",
                         style = MaterialTheme.typography.displaySmall,
-                        color = CorVinhoPrimaria,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Cliente → Produto → Quantidade → Prazo → Confirmar",
+                        text = "Cliente → Material → Quantidade → Prazo → Confirmar",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -79,15 +79,16 @@ fun TelaCalculadoraOrcamento(
 
         if (estado.mensagemSucesso != null) {
             item {
+                val coresSemanticas = TemaAtelieTokens.coresSemanticas
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = Color(0xFFDFF6E8),
+                    shape = MaterialTheme.shapes.medium,
+                    color = coresSemanticas.sucessoContainer,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
                         text = "✓ ${estado.mensagemSucesso}",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFF116337),
+                        color = coresSemanticas.sobreSucessoContainer,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(12.dp)
                     )
