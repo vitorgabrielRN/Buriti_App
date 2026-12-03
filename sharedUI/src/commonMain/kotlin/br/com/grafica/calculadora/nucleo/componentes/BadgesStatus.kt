@@ -16,14 +16,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import br.com.grafica.calculadora.nucleo.tema.CorPagamento100Fundo
-import br.com.grafica.calculadora.nucleo.tema.CorPagamento100Texto
-import br.com.grafica.calculadora.nucleo.tema.CorPagamento50Fundo
-import br.com.grafica.calculadora.nucleo.tema.CorPagamento50Texto
-import br.com.grafica.calculadora.nucleo.tema.CorPagamentoPendenteFundo
-import br.com.grafica.calculadora.nucleo.tema.CorPagamentoPendenteTexto
-import br.com.grafica.calculadora.nucleo.tema.CorVinhoPrimaria
 import br.com.grafica.calculadora.nucleo.tema.TemaAtelie
+import br.com.grafica.calculadora.nucleo.tema.TemaAtelieTokens
 
 enum class EstiloPagamentoBadge {
     PAGO_100,
@@ -44,10 +38,11 @@ fun PilulaStatusPagamento(
     estilo: EstiloPagamentoBadge,
     modifier: Modifier = Modifier
 ) {
+    val cores = TemaAtelieTokens.coresSemanticas
     val (corFundo, corTexto) = when (estilo) {
-        EstiloPagamentoBadge.PAGO_100 -> CorPagamento100Fundo to CorPagamento100Texto
-        EstiloPagamentoBadge.MEIO_A_MEIO -> CorPagamento50Fundo to CorPagamento50Texto
-        EstiloPagamentoBadge.A_COBRAR -> CorPagamentoPendenteFundo to CorPagamentoPendenteTexto
+        EstiloPagamentoBadge.PAGO_100 -> cores.sucessoContainer to cores.sobreSucessoContainer
+        EstiloPagamentoBadge.MEIO_A_MEIO -> cores.alertaContainer to cores.sobreAlertaContainer
+        EstiloPagamentoBadge.A_COBRAR -> cores.pendenteContainer to cores.sobrePendenteContainer
     }
     Box(
         modifier = modifier
@@ -71,11 +66,12 @@ fun PilulaEtapaPipeline(
     estilo: EstiloEtapaBadge,
     modifier: Modifier = Modifier
 ) {
+    val cores = TemaAtelieTokens.coresSemanticas
     val (corFundo, corTexto) = when (estilo) {
         EstiloEtapaBadge.ORCAMENTO -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
         EstiloEtapaBadge.ARTE -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
         EstiloEtapaBadge.PRODUCAO -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
-        EstiloEtapaBadge.PRONTO -> Color(0xFFDFF6E8) to Color(0xFF116337)
+        EstiloEtapaBadge.PRONTO -> cores.sucessoContainer to cores.sobreSucessoContainer
     }
     Box(
         modifier = modifier

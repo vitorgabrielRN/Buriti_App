@@ -13,7 +13,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.grafica.calculadora.apresentacao.telas.cadastros.CadastrosEventoUi
@@ -124,6 +127,7 @@ private fun ConteudoPrincipalAtelie(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
         bottomBar = {
             BarraNavegacaoAtelie(
                 abaAtual = controlador.abaAtual,
@@ -210,13 +214,17 @@ private fun BarraNavegacaoAtelie(
                 icon = {
                     Icon(
                         imageVector = aba.icone,
-                        contentDescription = aba.titulo
+                        contentDescription = aba.titulo,
+                        modifier = Modifier.size(24.dp)
                     )
                 },
                 label = {
                     Text(
                         text = aba.titulo,
-                        style = MaterialTheme.typography.labelSmall
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
