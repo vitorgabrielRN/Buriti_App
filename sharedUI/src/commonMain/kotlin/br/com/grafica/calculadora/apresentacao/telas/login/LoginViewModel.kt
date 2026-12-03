@@ -2,6 +2,7 @@ package br.com.grafica.calculadora.apresentacao.telas.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import br.com.grafica.calculadora.dominio.repositorio.MaterialRepositorio
 import br.com.grafica.calculadora.dominio.repositorio.TaxaRepositorio
 import br.com.grafica.calculadora.dominio.repositorio.UsuarioRepositorio
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,15 +13,17 @@ import kotlinx.coroutines.launch
 
 class LoginViewModel(
     private val usuarioRepositorio: UsuarioRepositorio,
-    private val taxaRepositorio: TaxaRepositorio
+    private val taxaRepositorio: TaxaRepositorio,
+    private val materialRepositorio: MaterialRepositorio
 ) : ViewModel() {
 
-    private val _estado = MutableStateFlow(LoginEstadoUi())
-    val estado: StateFlow<LoginEstadoUi> = _estado.asStateFlow()
+    private val _state = MutableStateFlow(LoginEstadoUi())
+    val state: StateFlow<LoginEstadoUi> = _state.asStateFlow()
 
     init {
         viewModelScope.launch {
             taxaRepositorio.garantirDadosIniciais()
+            materialRepositorio.garantirDadosIniciais()
         }
         observarSessao()
     }
@@ -28,7 +31,7 @@ class LoginViewModel(
     private fun observarSessao() {
         viewModelScope.launch {
             usuarioRepositorio.observarUsuarioLogado().collect { usuario ->
-                _estado.update { it.copy(usuarioAutenticado = usuario != null) }
+                _state.update { it.copy(usuarioAutenticado = usuario != null) }
             }
         }
     }
@@ -36,22 +39,16 @@ class LoginViewModel(
     fun aoReceberEvento(evento: LoginEventoUi) {
         when (evento) {
             is LoginEventoUi.AlterarNome ->
-                _estado.update { it.copy(nome = evento.nome, mensagemErro = null) }
+                _state.update { it.copy(nome = evento.nome, mensagemErro = null) }
 
             is LoginEventoUi.AlterarEmail ->
-                _estado.update { it.copy(email = evento.email, mensagemErro = null) }
+                _state.update { it.copy(email = evento.email, mensagemErro = null) }
 
             is LoginEventoUi.AlterarSenha ->
-                _estado.update { it.copy(senha = evento.senha, mensagemErro = null) }
-
-            is LoginEventoUi.AlterarMesVigente ->
-                _estado.update { it.copy(mesVigente = evento.mes, mensagemErro = null) }
-
-            is LoginEventoUi.AlterarMetaMensal ->
-                _estado.update { it.copy(metaMensalTexto = evento.meta, mensagemErro = null) }
+                _state.update { it.copy(senha = evento.senha, mensagemErro = null) }
 
             LoginEventoUi.AlternarModoCadastro ->
-                _estado.update {
+                _state.update {
                     it.copy(
                         modoCadastro = !it.modoCadastro,
                         mensagemErro = null
@@ -59,27 +56,25 @@ class LoginViewModel(
                 }
 
             LoginEventoUi.LimparErro ->
-                _estado.update { it.copy(mensagemErro = null) }
+                _state.update { it.copy(mensagemErro = null) }
 
             LoginEventoUi.Submeter -> submeter()
         }
     }
 
     private fun submeter() {
-        val atual = _estado.value
+        val atual = _state.value
         if (atual.carregando) return
 
         viewModelScope.launch {
-            _estado.update { it.copy(carregando = true, mensagemErro = null) }
+            _state.update { it.copy(carregando = true, mensagemErro = null) }
 
             val resultado = if (atual.modoCadastro) {
-                val meta = atual.metaMensalTexto.replace(",", ".").toDoubleOrNull() ?: 0.0
+
                 usuarioRepositorio.cadastrar(
                     nome = atual.nome,
                     email = atual.email,
                     senha = atual.senha,
-                    metaMensal = meta,
-                    mesVigente = atual.mesVigente.ifBlank { "Mês Atual" }
                 )
             } else {
                 usuarioRepositorio.entrar(
@@ -90,7 +85,7 @@ class LoginViewModel(
 
             resultado.fold(
                 onSuccess = {
-                    _estado.update {
+                    _state.update {
                         it.copy(
                             carregando = false,
                             usuarioAutenticado = true,
@@ -100,7 +95,7 @@ class LoginViewModel(
                     }
                 },
                 onFailure = { erro ->
-                    _estado.update {
+                    _state.update {
                         it.copy(
                             carregando = false,
                             mensagemErro = erro.message ?: "Não foi possível autenticar."

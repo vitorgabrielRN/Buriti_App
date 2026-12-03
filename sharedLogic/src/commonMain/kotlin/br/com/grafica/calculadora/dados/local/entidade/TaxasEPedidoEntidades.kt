@@ -7,8 +7,8 @@ import androidx.room.PrimaryKey
 import br.com.grafica.calculadora.dominio.modelo.EtapaPipeline
 import br.com.grafica.calculadora.dominio.modelo.MetodoEntrega
 import br.com.grafica.calculadora.dominio.modelo.ModalidadeProducao
-import br.com.grafica.calculadora.dominio.modelo.ModoPrecificacao
 import br.com.grafica.calculadora.dominio.modelo.StatusPagamento
+import br.com.grafica.calculadora.dominio.modelo.TipoMaterial
 import br.com.grafica.calculadora.dominio.modelo.TipoTaxa
 
 @Entity(tableName = "taxas_adicionais")
@@ -54,12 +54,16 @@ data class PedidoEntidade(
     val produtoId: Long? = null,
     @ColumnInfo(name = "nome_produto")
     val nomeProduto: String,
+    @ColumnInfo(name = "tipo_material")
+    val tipoMaterial: TipoMaterial = TipoMaterial.FOLHA_IMPRESSAO,
     @ColumnInfo(name = "especificacao_material")
     val especificacaoMaterial: String,
     @ColumnInfo(name = "especificacao_gramatura")
     val especificacaoGramatura: String,
     @ColumnInfo(name = "especificacao_formato")
     val especificacaoFormato: String,
+    @ColumnInfo(name = "especificacao_cor")
+    val especificacaoCor: String = "",
     @ColumnInfo(name = "especificacao_acabamento")
     val especificacaoAcabamento: String,
     @ColumnInfo(name = "especificacao_faces")
@@ -72,18 +76,28 @@ data class PedidoEntidade(
     val nomeFornecedor: String? = null,
     @ColumnInfo(name = "observacao_divergencia_material")
     val observacaoDivergenciaMaterial: String = "",
-    @ColumnInfo(name = "modo_precificacao")
-    val modoPrecificacao: ModoPrecificacao = ModoPrecificacao.UNITARIO_OU_LOTE,
     @ColumnInfo(name = "quantidade")
     val quantidade: Int = 1,
-    @ColumnInfo(name = "largura_metros")
-    val larguraMetros: Double = 0.0,
-    @ColumnInfo(name = "altura_metros")
-    val alturaMetros: Double = 0.0,
+    @ColumnInfo(name = "paginas")
+    val paginas: Int = 0,
+    @ColumnInfo(name = "largura_cm")
+    val larguraCm: Double = 0.0,
+    @ColumnInfo(name = "altura_cm")
+    val alturaCm: Double = 0.0,
+    @ColumnInfo(name = "itens_por_folha")
+    val itensPorFolha: Int = 0,
+    @ColumnInfo(name = "folhas_necessarias")
+    val folhasNecessarias: Int = 0,
+    @ColumnInfo(name = "quantidade_base_aplicada")
+    val quantidadeBaseAplicada: Int = 1,
+    @ColumnInfo(name = "preco_por_lote_fechado")
+    val precoPorLoteFechado: Boolean = false,
     @ColumnInfo(name = "descricao_faixa_aplicada")
     val descricaoFaixaAplicada: String = "",
     @ColumnInfo(name = "preco_unitario_aplicado")
     val precoUnitarioAplicado: Double = 0.0,
+    @ColumnInfo(name = "valor_acabamentos")
+    val valorAcabamentos: Double = 0.0,
     @ColumnInfo(name = "subtotal_itens")
     val subtotalItens: Double = 0.0,
     @ColumnInfo(name = "dias_prazo_producao")

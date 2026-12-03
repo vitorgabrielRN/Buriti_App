@@ -24,10 +24,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,9 +31,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import br.com.grafica.calculadora.apresentacao.telas.cadastros.FormularioFornecedorUi
 import br.com.grafica.calculadora.dominio.modelo.Fornecedor
+import br.com.grafica.calculadora.dominio.modelo.Material
 import br.com.grafica.calculadora.dominio.modelo.OfertaFornecedor
-import br.com.grafica.calculadora.dominio.modelo.Produto
 import br.com.grafica.calculadora.nucleo.tema.CorBrancoSecundaria
 import br.com.grafica.calculadora.nucleo.tema.CorDouradoTerciaria
 import br.com.grafica.calculadora.nucleo.tema.CorVinhoPrimaria
@@ -46,27 +43,17 @@ import br.com.grafica.calculadora.nucleo.utilitarios.formatarMoedaBr
 
 @Composable
 fun SecaoCadastroFornecedores(
-    produtos: List<Produto>,
+    materiais: List<Material>,
     fornecedores: List<Fornecedor>,
     ofertas: List<OfertaFornecedor>,
-    aoSalvarFornecedor: (Fornecedor) -> Unit,
+    formulario: FormularioFornecedorUi,
+    aoAtualizarFormulario: (FormularioFornecedorUi) -> Unit,
+    aoSalvarFornecedor: () -> Unit,
     aoExcluirFornecedor: (Fornecedor) -> Unit,
-    aoSalvarOferta: (OfertaFornecedor) -> Unit,
+    aoEditarOferta: (OfertaFornecedor) -> Unit,
+    aoSalvarOferta: () -> Unit,
     aoExcluirOferta: (OfertaFornecedor) -> Unit
 ) {
-    var nomeFornecedor by remember { mutableStateOf("") }
-    var contatoFornecedor by remember { mutableStateOf("") }
-
-    var produtoSelecionado by remember(produtos) { mutableStateOf(produtos.firstOrNull()) }
-    var fornecedorSelecionado by remember(fornecedores) { mutableStateOf(fornecedores.firstOrNull()) }
-    var idOfertaEmEdicao by remember { mutableStateOf(0L) }
-    var precoOferta by remember { mutableStateOf("10.00") }
-    var qtdBaseOferta by remember { mutableStateOf("1") }
-    var qtdMinOferta by remember { mutableStateOf("1") }
-    var diasOferta by remember { mutableStateOf("2") }
-    var acabamentoOferta by remember { mutableStateOf("Padrão") }
-    var divergenciaOferta by remember { mutableStateOf("") }
-
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -89,33 +76,22 @@ fun SecaoCadastroFornecedores(
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
-                            value = nomeFornecedor,
-                            onValueChange = { nomeFornecedor = it },
+                            value = formulario.nomeFornecedor,
+                            onValueChange = { aoAtualizarFormulario(formulario.copy(nomeFornecedor = it)) },
                             label = { Text("Nome da Gráfica (ex: GM PRINT)") },
                             modifier = Modifier.weight(1f),
                             singleLine = true
                         )
                         OutlinedTextField(
-                            value = contatoFornecedor,
-                            onValueChange = { contatoFornecedor = it },
+                            value = formulario.contatoFornecedor,
+                            onValueChange = { aoAtualizarFormulario(formulario.copy(contatoFornecedor = it)) },
                             label = { Text("Contato / Obs") },
                             modifier = Modifier.weight(1f),
                             singleLine = true
                         )
                     }
                     Button(
-                        onClick = {
-                            if (nomeFornecedor.isNotBlank()) {
-                                aoSalvarFornecedor(
-                                    Fornecedor(
-                                        nome = nomeFornecedor.trim().uppercase(),
-                                        contatoOuObservacoes = contatoFornecedor.trim()
-                                    )
-                                )
-                                nomeFornecedor = ""
-                                contatoFornecedor = ""
-                            }
-                        },
+                        onClick = aoSalvarFornecedor,
                         colors = ButtonDefaults.buttonColors(containerColor = CorVinhoPrimaria),
                         modifier = Modifier.align(Alignment.End)
                     ) {
@@ -155,7 +131,7 @@ fun SecaoCadastroFornecedores(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = if (idOfertaEmEdicao > 0L) "Editar Vínculo #$idOfertaEmEdicao"
+                        text = if (formulario.ofertaEmEdicao) "Editar Vínculo #${formulario.idOfertaEmEdicao}"
                         else "Vincular Preço de Fornecedor ao Produto",
                         style = MaterialTheme.typography.titleMedium,
                         color = CorVinhoPrimaria,
@@ -166,8 +142,8 @@ fun SecaoCadastroFornecedores(
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(fornecedores, key = { it.id }) { forn ->
                             FilterChip(
-                                selected = fornecedorSelecionado?.id == forn.id,
-                                onClick = { fornecedorSelecionado = forn },
+                                selected = formulario.fornecedorSelecionadoId == forn.id,
+                                onClick = { aoAtualizarFormulario(formulario.copy(fornecedorSelecionadoId = forn.id)) },
                                 label = { Text(forn.nome) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = CorDouradoTerciaria,
@@ -177,13 +153,13 @@ fun SecaoCadastroFornecedores(
                         }
                     }
 
-                    Text("2. Selecione o Produto do Catálogo:", style = MaterialTheme.typography.labelMedium)
+                    Text("2. Selecione o Material do Catálogo:", style = MaterialTheme.typography.labelMedium)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(produtos, key = { it.id }) { prod ->
+                        items(materiais, key = { it.id }) { mat ->
                             FilterChip(
-                                selected = produtoSelecionado?.id == prod.id,
-                                onClick = { produtoSelecionado = prod },
-                                label = { Text(prod.nome) },
+                                selected = formulario.materialSelecionadoId == mat.id,
+                                onClick = { aoAtualizarFormulario(formulario.copy(materialSelecionadoId = mat.id)) },
+                                label = { Text(mat.nome) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = CorVinhoPrimaria,
                                     selectedLabelColor = CorBrancoSecundaria
@@ -194,24 +170,24 @@ fun SecaoCadastroFornecedores(
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
-                            value = precoOferta,
-                            onValueChange = { precoOferta = it.replace(',', '.') },
+                            value = formulario.precoOfertaTexto,
+                            onValueChange = { aoAtualizarFormulario(formulario.copy(precoOfertaTexto = it)) },
                             label = { Text("Valor (R$)") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.weight(1f),
                             singleLine = true
                         )
                         OutlinedTextField(
-                            value = qtdBaseOferta,
-                            onValueChange = { qtdBaseOferta = it.filter { c -> c.isDigit() } },
+                            value = formulario.qtdBaseOfertaTexto,
+                            onValueChange = { aoAtualizarFormulario(formulario.copy(qtdBaseOfertaTexto = it)) },
                             label = { Text("Qtd Base") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.weight(0.8f),
                             singleLine = true
                         )
                         OutlinedTextField(
-                            value = qtdMinOferta,
-                            onValueChange = { qtdMinOferta = it.filter { c -> c.isDigit() } },
+                            value = formulario.qtdMinOfertaTexto,
+                            onValueChange = { aoAtualizarFormulario(formulario.copy(qtdMinOfertaTexto = it)) },
                             label = { Text("Qtd Mín") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.weight(0.8f),
@@ -221,15 +197,15 @@ fun SecaoCadastroFornecedores(
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
-                            value = acabamentoOferta,
-                            onValueChange = { acabamentoOferta = it },
+                            value = formulario.acabamentoOferta,
+                            onValueChange = { aoAtualizarFormulario(formulario.copy(acabamentoOferta = it)) },
                             label = { Text("Acabamento no Fornecedor") },
                             modifier = Modifier.weight(1f),
                             singleLine = true
                         )
                         OutlinedTextField(
-                            value = diasOferta,
-                            onValueChange = { diasOferta = it.filter { c -> c.isDigit() } },
+                            value = formulario.diasOfertaTexto,
+                            onValueChange = { aoAtualizarFormulario(formulario.copy(diasOfertaTexto = it)) },
                             label = { Text("Prazo (d)") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.weight(0.6f),
@@ -238,47 +214,26 @@ fun SecaoCadastroFornecedores(
                     }
 
                     OutlinedTextField(
-                        value = divergenciaOferta,
-                        onValueChange = { divergenciaOferta = it },
+                        value = formulario.divergenciaOferta,
+                        onValueChange = { aoAtualizarFormulario(formulario.copy(divergenciaOferta = it)) },
                         label = { Text("Divergência de Material / Observação (ex: Valor 1 folha / 7x5cm)") },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
 
                     Button(
-                        onClick = {
-                            val prod = produtoSelecionado
-                            val forn = fornecedorSelecionado
-                            if (prod != null && forn != null) {
-                                aoSalvarOferta(
-                                    OfertaFornecedor(
-                                        id = idOfertaEmEdicao,
-                                        produtoId = prod.id,
-                                        fornecedorId = forn.id,
-                                        nomeFornecedor = forn.nome,
-                                        precoBase = precoOferta.toDoubleOrNull() ?: 0.0,
-                                        quantidadeBase = qtdBaseOferta.toIntOrNull()?.coerceAtLeast(1) ?: 1,
-                                        quantidadeMinima = qtdMinOferta.toIntOrNull()?.coerceAtLeast(1) ?: 1,
-                                        diasProducao = diasOferta.toIntOrNull()?.coerceAtLeast(1) ?: 2,
-                                        acabamento = acabamentoOferta.trim(),
-                                        observacaoDivergenciaMaterial = divergenciaOferta.trim()
-                                    )
-                                )
-                                idOfertaEmEdicao = 0L
-                                divergenciaOferta = ""
-                            }
-                        },
+                        onClick = aoSalvarOferta,
                         colors = ButtonDefaults.buttonColors(containerColor = CorVinhoPrimaria),
                         modifier = Modifier.align(Alignment.End)
                     ) {
-                        Text(if (idOfertaEmEdicao > 0L) "Atualizar Oferta" else "Salvar Vínculo de Fornecedor")
+                        Text(if (formulario.ofertaEmEdicao) "Atualizar Oferta" else "Salvar Vínculo de Fornecedor")
                     }
                 }
             }
         }
 
         items(ofertas, key = { it.id }) { oferta ->
-            val nomeProd = produtos.find { it.id == oferta.produtoId }?.nome ?: "Produto #${oferta.produtoId}"
+            val nomeMat = materiais.find { it.id == oferta.materialId }?.nome ?: "Material #${oferta.materialId}"
             Card(
                 shape = RoundedCornerShape(14.dp),
                 colors = CardDefaults.cardColors(containerColor = CorBrancoSecundaria)
@@ -292,7 +247,7 @@ fun SecaoCadastroFornecedores(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "${oferta.nomeFornecedor} -> $nomeProd",
+                            text = "${oferta.nomeFornecedor} -> $nomeMat",
                             style = MaterialTheme.typography.titleSmall,
                             color = CorVinhoPrimaria,
                             fontWeight = FontWeight.Bold
@@ -310,19 +265,7 @@ fun SecaoCadastroFornecedores(
                         }
                     }
                     Row {
-                        TextButton(
-                            onClick = {
-                                idOfertaEmEdicao = oferta.id
-                                produtoSelecionado = produtos.find { it.id == oferta.produtoId }
-                                fornecedorSelecionado = fornecedores.find { it.id == oferta.fornecedorId }
-                                precoOferta = oferta.precoBase.toString()
-                                qtdBaseOferta = oferta.quantidadeBase.toString()
-                                qtdMinOferta = oferta.quantidadeMinima.toString()
-                                diasOferta = oferta.diasProducao.toString()
-                                acabamentoOferta = oferta.acabamento
-                                divergenciaOferta = oferta.observacaoDivergenciaMaterial
-                            }
-                        ) {
+                        TextButton(onClick = { aoEditarOferta(oferta) }) {
                             Text("Editar", color = CorVinhoPrimaria, fontWeight = FontWeight.Bold)
                         }
                         TextButton(onClick = { aoExcluirOferta(oferta) }) {
@@ -340,13 +283,16 @@ fun SecaoCadastroFornecedores(
 private fun SecaoCadastroFornecedoresPreview() {
     TemaAtelie {
         SecaoCadastroFornecedores(
-            produtos = emptyList(),
+            materiais = emptyList(),
             fornecedores = listOf(
                 Fornecedor(id = 1, nome = "Gráfica Parceira", contatoOuObservacoes = "WhatsApp (11) 99999-0000", diasProducaoPadrao = 2)
             ),
             ofertas = emptyList(),
+            formulario = FormularioFornecedorUi(fornecedorSelecionadoId = 1),
+            aoAtualizarFormulario = {},
             aoSalvarFornecedor = {},
             aoExcluirFornecedor = {},
+            aoEditarOferta = {},
             aoSalvarOferta = {},
             aoExcluirOferta = {}
         )

@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -165,23 +166,24 @@ fun TelaLogin(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            OutlinedTextField(
-                                value = estado.mesVigente,
-                                onValueChange = { aoEnviarEvento(LoginEventoUi.AlterarMesVigente(it)) },
-                                label = { Text("Mês vigente") },
-                                modifier = Modifier.weight(1f),
-                                singleLine = true
-                            )
-                            OutlinedTextField(
-                                value = estado.metaMensalTexto,
-                                onValueChange = { aoEnviarEvento(LoginEventoUi.AlterarMetaMensal(it)) },
-                                label = { Text("Meta (R$)") },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                modifier = Modifier.weight(1f),
-                                singleLine = true
-                            )
+//                            OutlinedTextField(
+//                                value = estado.mesVigente,
+//                                onValueChange = { aoEnviarEvento(LoginEventoUi.AlterarMesVigente(it)) },
+//                                label = { Text("Mês vigente") },
+//                                modifier = Modifier.weight(1f),
+//                                singleLine = true
+//                            )
+//                            OutlinedTextField(
+//                                value = estado.metaMensalTexto,
+//                                onValueChange = { aoEnviarEvento(LoginEventoUi.AlterarMetaMensal(it)) },
+//                                label = { Text("Meta (R$)") },
+//                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+//                                modifier = Modifier.weight(1f),
+//                                singleLine = true
+//                            )
                         }
                     }
+
 
                     Spacer(modifier = Modifier.height(4.dp))
 

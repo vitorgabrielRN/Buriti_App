@@ -2,10 +2,12 @@ package br.com.grafica.calculadora.apresentacao.telas.pedidos
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import br.com.grafica.calculadora.dominio.calculo.CalculadoraPedido
+import br.com.grafica.calculadora.dominio.modelo.ModalidadeProducao
 import br.com.grafica.calculadora.dominio.modelo.Pedido
 import br.com.grafica.calculadora.dominio.repositorio.FornecedorRepositorio
+import br.com.grafica.calculadora.dominio.repositorio.MaterialRepositorio
 import br.com.grafica.calculadora.dominio.repositorio.PedidoRepositorio
-import br.com.grafica.calculadora.dominio.repositorio.ProdutoRepositorio
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,7 +17,7 @@ import kotlinx.coroutines.launch
 
 class RegistroPedidosViewModel(
     private val pedidoRepositorio: PedidoRepositorio,
-    private val produtoRepositorio: ProdutoRepositorio,
+    private val materialRepositorio: MaterialRepositorio,
     private val fornecedorRepositorio: FornecedorRepositorio
 ) : ViewModel() {
 
@@ -30,16 +32,16 @@ class RegistroPedidosViewModel(
         viewModelScope.launch {
             combine(
                 pedidoRepositorio.observarTodosPedidos(),
-                produtoRepositorio.observarTodosProdutos(),
+                materialRepositorio.observarTodosMateriais(),
                 fornecedorRepositorio.observarTodosFornecedores()
-            ) { pedidos, produtos, fornecedores ->
-                Triple(pedidos, produtos, fornecedores)
-            }.collect { (pedidos, produtos, fornecedores) ->
+            ) { pedidos, materiais, fornecedores ->
+                Triple(pedidos, materiais, fornecedores)
+            }.collect { (pedidos, materiais, fornecedores) ->
                 _estado.update { atual ->
                     recalcularFiltroEOrdenacao(
                         atual.copy(
                             todosPedidos = pedidos,
-                            produtosCatalogo = produtos,
+                            produtosCatalogo = materiais,
                             fornecedores = fornecedores
                         )
                     )
@@ -65,31 +67,68 @@ class RegistroPedidosViewModel(
             }
 
             is RegistroPedidosEventoUi.AbrirEdicaoPedido -> {
-                _estado.update { it.copy(pedidoEmEdicao = evento.pedido) }
+                _estado.update {
+                    it.copy(formularioEdicao = FormularioEdicaoPedidoUi.dePedido(evento.pedido))
+                }
             }
 
             RegistroPedidosEventoUi.FecharEdicaoPedido -> {
-                _estado.update { it.copy(pedidoEmEdicao = null) }
+                _estado.update { it.copy(formularioEdicao = null) }
             }
 
-            is RegistroPedidosEventoUi.SalvarPedidoEditado -> {
-                viewModelScope.launch {
-                    pedidoRepositorio.atualizarPedido(evento.pedido)
-                    _estado.update {
-                        it.copy(
-                            pedidoEmEdicao = null,
-                            mensagemFeedback = "Pedido ${evento.pedido.codigoFormatado} atualizado com sucesso!"
-                        )
-                    }
+            is RegistroPedidosEventoUi.AtualizarFormularioEdicao -> {
+                _estado.update { atual ->
+                    val sanitizado = evento.formulario.copy(
+                        quantidadeTexto = evento.formulario.quantidadeTexto.filter { it.isDigit() },
+                        paginasTexto = evento.formulario.paginasTexto.filter { it.isDigit() }
+                    )
+                    atual.copy(formularioEdicao = recalcularFormulario(sanitizado))
                 }
             }
+
+            is RegistroPedidosEventoUi.SelecionarProdutoCatalogoNaEdicao -> {
+                _estado.update { atual ->
+                    val form = atual.formularioEdicao ?: return@update atual
+                    val mat = evento.produto
+                    val atualizado = form.copy(
+                        nomeProduto = mat.nome,
+                        especificacaoMaterial = mat.papel,
+                        especificacaoAcabamento = mat.acabamentos.firstOrNull()?.nome.orEmpty(),
+                        tipoMaterial = mat.tipo,
+                        precoUnitarioTexto = if (mat.precoBase > 0) {
+                            mat.precoBase.toString()
+                        } else form.precoUnitarioTexto
+                    )
+                    atual.copy(formularioEdicao = recalcularFormulario(atualizado))
+                }
+            }
+
+            is RegistroPedidosEventoUi.AlterarModalidadeNaEdicao -> {
+                _estado.update { atual ->
+                    val form = atual.formularioEdicao ?: return@update atual
+                    val novoFornecedor = when (evento.modalidade) {
+                        ModalidadeProducao.PROPRIA -> ""
+                        ModalidadeProducao.TERCEIRIZADA -> form.nomeFornecedor.ifBlank {
+                            atual.fornecedores.firstOrNull()?.nome ?: "GM PRINT"
+                        }
+                    }
+                    atual.copy(
+                        formularioEdicao = form.copy(
+                            modalidade = evento.modalidade,
+                            nomeFornecedor = novoFornecedor
+                        )
+                    )
+                }
+            }
+
+            RegistroPedidosEventoUi.SalvarPedidoEditado -> salvarPedidoEditado()
 
             is RegistroPedidosEventoUi.ExcluirPedido -> {
                 viewModelScope.launch {
                     pedidoRepositorio.excluirPedido(evento.pedido)
                     _estado.update {
                         it.copy(
-                            pedidoEmEdicao = null,
+                            formularioEdicao = null,
                             mensagemFeedback = "Pedido ${evento.pedido.codigoFormatado} removido."
                         )
                     }
@@ -98,6 +137,78 @@ class RegistroPedidosViewModel(
 
             RegistroPedidosEventoUi.LimparFeedback -> {
                 _estado.update { it.copy(mensagemFeedback = null) }
+            }
+        }
+    }
+
+    private fun recalcularFormulario(form: FormularioEdicaoPedidoUi): FormularioEdicaoPedidoUi {
+        val orig = form.pedidoOriginal
+        val calculo = CalculadoraPedido.recalcular(
+            tipoMaterial = form.tipoMaterial,
+            quantidadeTexto = form.quantidadeTexto,
+            precoUnitarioTexto = form.precoUnitarioTexto,
+            taxasTexto = form.taxasTexto,
+            larguraCmTexto = form.larguraCmTexto,
+            alturaCmTexto = form.alturaCmTexto,
+            paginasTexto = form.paginasTexto,
+            folhasNecessarias = orig.folhasNecessarias,
+            quantidadeBaseAplicada = orig.quantidadeBaseAplicada,
+            precoPorLoteFechado = orig.precoPorLoteFechado,
+            valorAcabamentos = orig.valorAcabamentos
+        )
+        return form.copy(
+            subtotalRecalculado = calculo.subtotalItens,
+            taxasRecalculadas = calculo.taxas,
+            totalRecalculado = calculo.totalFinal
+        )
+    }
+
+    private fun salvarPedidoEditado() {
+        val form = _estado.value.formularioEdicao ?: return
+        val orig = form.pedidoOriginal
+        val calculo = CalculadoraPedido.recalcular(
+            tipoMaterial = form.tipoMaterial,
+            quantidadeTexto = form.quantidadeTexto,
+            precoUnitarioTexto = form.precoUnitarioTexto,
+            taxasTexto = form.taxasTexto,
+            larguraCmTexto = form.larguraCmTexto,
+            alturaCmTexto = form.alturaCmTexto,
+            paginasTexto = form.paginasTexto,
+            folhasNecessarias = orig.folhasNecessarias,
+            quantidadeBaseAplicada = orig.quantidadeBaseAplicada,
+            precoPorLoteFechado = orig.precoPorLoteFechado,
+            valorAcabamentos = orig.valorAcabamentos
+        )
+
+        val pedidoAtualizado = orig.copy(
+            nomeCliente = form.nomeCliente.trim().ifBlank { orig.nomeCliente },
+            telefoneCliente = form.telefoneCliente.trim(),
+            nomeProduto = form.nomeProduto.trim().ifBlank { orig.nomeProduto },
+            especificacaoMaterial = form.especificacaoMaterial.trim(),
+            especificacaoAcabamento = form.especificacaoAcabamento.trim(),
+            tipoMaterial = form.tipoMaterial,
+            larguraCm = calculo.larguraCm,
+            alturaCm = calculo.alturaCm,
+            paginas = form.paginasTexto.toIntOrNull() ?: orig.paginas,
+            quantidade = calculo.quantidade,
+            precoUnitarioAplicado = calculo.precoUnitario,
+            subtotalItens = calculo.subtotalItens,
+            valorTotalTaxas = calculo.taxas,
+            valorTotalFinal = calculo.totalFinal,
+            modalidadeProducao = form.modalidade,
+            nomeFornecedor = if (form.modalidade == ModalidadeProducao.TERCEIRIZADA) form.nomeFornecedor else null,
+            dataPrazoEntrega = form.dataPrazo.trim().ifBlank { "20/11" },
+            etapaPipeline = form.etapaPipeline,
+            statusPagamento = form.statusPagamento
+        )
+
+        viewModelScope.launch {
+            pedidoRepositorio.atualizarPedido(pedidoAtualizado)
+            _estado.update {
+                it.copy(
+                    formularioEdicao = null,
+                    mensagemFeedback = "Pedido ${pedidoAtualizado.codigoFormatado} atualizado com sucesso!"
+                )
             }
         }
     }

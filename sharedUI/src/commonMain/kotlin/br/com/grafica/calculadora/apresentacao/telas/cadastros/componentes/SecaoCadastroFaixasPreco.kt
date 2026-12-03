@@ -2,6 +2,8 @@ package br.com.grafica.calculadora.apresentacao.telas.cadastros.componentes
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +18,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
@@ -23,37 +26,36 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import br.com.grafica.calculadora.apresentacao.telas.cadastros.FormularioFaixaUi
+import br.com.grafica.calculadora.dominio.modelo.CampoMaterial
+import br.com.grafica.calculadora.dominio.modelo.CorImpressao
+import br.com.grafica.calculadora.dominio.modelo.Faces
 import br.com.grafica.calculadora.dominio.modelo.FaixaPreco
-import br.com.grafica.calculadora.dominio.modelo.Produto
+import br.com.grafica.calculadora.dominio.modelo.Material
+import br.com.grafica.calculadora.dominio.modelo.TipoMaterial
 import br.com.grafica.calculadora.nucleo.tema.CorBrancoSecundaria
+import br.com.grafica.calculadora.nucleo.tema.CorDouradoTerciaria
 import br.com.grafica.calculadora.nucleo.tema.CorVinhoPrimaria
-import br.com.grafica.calculadora.nucleo.tema.TemaAtelie
 import br.com.grafica.calculadora.nucleo.utilitarios.formatarMoedaBr
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SecaoCadastroFaixasPreco(
-    produtos: List<Produto>,
+    materiais: List<Material>,
+    materialSelecionado: Material?,
     faixas: List<FaixaPreco>,
-    aoSalvarFaixa: (FaixaPreco) -> Unit,
+    formulario: FormularioFaixaUi,
+    aoAtualizarFormulario: (FormularioFaixaUi) -> Unit,
+    aoSalvarFaixa: () -> Unit,
     aoExcluirFaixa: (FaixaPreco) -> Unit
 ) {
-    var produtoSelecionado by remember(produtos) { mutableStateOf(produtos.firstOrNull()) }
-    var qtdMinTexto by remember { mutableStateOf("1") }
-    var qtdMaxTexto by remember { mutableStateOf("50") }
-    var precoFaixaTexto by remember { mutableStateOf("1.20") }
-
-    val faixasFiltradas = faixas.filter { it.produtoId == produtoSelecionado?.id }
+    val tipo = materialSelecionado?.tipo
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -70,23 +72,23 @@ fun SecaoCadastroFaixasPreco(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Faixas de Quantidade (Tiered Pricing)",
+                        text = "Faixas de Preço por Quantidade",
                         style = MaterialTheme.typography.titleMedium,
                         color = CorVinhoPrimaria,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Ex: Flyer A5 (1 a 50, 51 a 100, acima de 100) ou Adesivo A4 (1 a 5, 6 a 10, acima de 10)",
+                        text = "Configure descontos progressivos (ex: 1–5, 6–10, > 10) e diferencie por cor/faces quando aplicável.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(produtos, key = { it.id }) { prod ->
+                        items(materiais, key = { it.id }) { mat ->
                             FilterChip(
-                                selected = produtoSelecionado?.id == prod.id,
-                                onClick = { produtoSelecionado = prod },
-                                label = { Text(prod.nome) },
+                                selected = formulario.materialSelecionadoId == mat.id,
+                                onClick = { aoAtualizarFormulario(formulario.copy(materialSelecionadoId = mat.id)) },
+                                label = { Text(mat.nome) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = CorVinhoPrimaria,
                                     selectedLabelColor = CorBrancoSecundaria
@@ -95,47 +97,104 @@ fun SecaoCadastroFaixasPreco(
                         }
                     }
 
+                    if (tipo?.exibe(CampoMaterial.COR) == true) {
+                        Text("Cor (opcional):", style = MaterialTheme.typography.labelSmall)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FilterChip(
+                                selected = formulario.cor == null,
+                                onClick = { aoAtualizarFormulario(formulario.copy(cor = null)) },
+                                label = { Text("Qualquer cor") },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = CorDouradoTerciaria,
+                                    selectedLabelColor = CorVinhoPrimaria
+                                )
+                            )
+                            CorImpressao.entries.forEach { cor ->
+                                FilterChip(
+                                    selected = formulario.cor == cor,
+                                    onClick = { aoAtualizarFormulario(formulario.copy(cor = cor)) },
+                                    label = { Text(cor.rotulo) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = CorDouradoTerciaria,
+                                        selectedLabelColor = CorVinhoPrimaria
+                                    )
+                                )
+                            }
+                        }
+                    }
+
+                    if (tipo?.exibe(CampoMaterial.FACES) == true) {
+                        Text("Faces (opcional):", style = MaterialTheme.typography.labelSmall)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FilterChip(
+                                selected = formulario.faces == null,
+                                onClick = { aoAtualizarFormulario(formulario.copy(faces = null)) },
+                                label = { Text("Qualquer face") },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = CorDouradoTerciaria,
+                                    selectedLabelColor = CorVinhoPrimaria
+                                )
+                            )
+                            Faces.entries.forEach { face ->
+                                FilterChip(
+                                    selected = formulario.faces == face,
+                                    onClick = { aoAtualizarFormulario(formulario.copy(faces = face)) },
+                                    label = { Text(face.rotulo) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = CorDouradoTerciaria,
+                                        selectedLabelColor = CorVinhoPrimaria
+                                    )
+                                )
+                            }
+                        }
+                    }
+
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
-                            value = qtdMinTexto,
-                            onValueChange = { qtdMinTexto = it.filter { c -> c.isDigit() } },
+                            value = formulario.qtdMinTexto,
+                            onValueChange = { aoAtualizarFormulario(formulario.copy(qtdMinTexto = it)) },
                             label = { Text("Qtd Inicial") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.weight(1f),
                             singleLine = true
                         )
                         OutlinedTextField(
-                            value = qtdMaxTexto,
-                            onValueChange = { qtdMaxTexto = it.filter { c -> c.isDigit() } },
-                            label = { Text("Qtd Final (vazio = acima)") },
+                            value = formulario.qtdMaxTexto,
+                            onValueChange = { aoAtualizarFormulario(formulario.copy(qtdMaxTexto = it)) },
+                            label = { Text("Qtd Final (vazio = >)") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.weight(1.2f),
                             singleLine = true
                         )
                         OutlinedTextField(
-                            value = precoFaixaTexto,
-                            onValueChange = { precoFaixaTexto = it.replace(',', '.') },
-                            label = { Text("Valor Unit. (R$)") },
+                            value = formulario.precoFaixaTexto,
+                            onValueChange = { aoAtualizarFormulario(formulario.copy(precoFaixaTexto = it)) },
+                            label = { Text("Valor (R$)") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.weight(1f),
                             singleLine = true
                         )
                     }
 
+                    if (tipo == TipoMaterial.LOTE_GRAFICO) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(
+                                checked = formulario.precoPorLoteFechado,
+                                onCheckedChange = {
+                                    aoAtualizarFormulario(formulario.copy(precoPorLoteFechado = it))
+                                }
+                            )
+                            Text(
+                                text = "Valor é para o lote fechado (não multiplica pela quantidade)",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+
                     Button(
-                        onClick = {
-                            val prod = produtoSelecionado
-                            if (prod != null) {
-                                aoSalvarFaixa(
-                                    FaixaPreco(
-                                        produtoId = prod.id,
-                                        quantidadeMinima = qtdMinTexto.toIntOrNull()?.coerceAtLeast(1) ?: 1,
-                                        quantidadeMaxima = qtdMaxTexto.toIntOrNull(),
-                                        precoUnitarioOuFaixa = precoFaixaTexto.toDoubleOrNull() ?: 1.0
-                                    )
-                                )
-                            }
-                        },
+                        onClick = aoSalvarFaixa,
                         colors = ButtonDefaults.buttonColors(containerColor = CorVinhoPrimaria),
                         modifier = Modifier.align(Alignment.End)
                     ) {
@@ -145,7 +204,7 @@ fun SecaoCadastroFaixasPreco(
             }
         }
 
-        items(faixasFiltradas, key = { it.id }) { faixa ->
+        items(faixas, key = { it.id }) { faixa ->
             Card(
                 shape = RoundedCornerShape(14.dp),
                 colors = CardDefaults.cardColors(containerColor = CorBrancoSecundaria)
@@ -159,13 +218,27 @@ fun SecaoCadastroFaixasPreco(
                 ) {
                     val maxQtd = faixa.quantidadeMaxima
                     val textoFaixa = if (maxQtd != null) {
-                        "De ${faixa.quantidadeMinima} até $maxQtd unidades"
+                        "${faixa.quantidadeMinima}–$maxQtd"
                     } else {
-                        "Acima de ${faixa.quantidadeMinima - 1} unidades"
+                        "> ${faixa.quantidadeMinima - 1}"
                     }
-                    Column {
-                        Text(textoFaixa, fontWeight = FontWeight.Bold, color = CorVinhoPrimaria)
-                        Text("Preço na faixa: ${formatarMoedaBr(faixa.precoUnitarioOuFaixa)} / un")
+                    val tags = buildList {
+                        faixa.cor?.let { add(it.rotulo) }
+                        faixa.faces?.let { add(it.rotulo) }
+                        if (faixa.precoPorLoteFechado) add("Lote fechado")
+                    }.joinToString(" · ")
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (tags.isNotBlank()) "Faixa $textoFaixa · $tags" else "Faixa $textoFaixa",
+                            fontWeight = FontWeight.Bold,
+                            color = CorVinhoPrimaria
+                        )
+                        val unidade = if (faixa.precoPorLoteFechado) "lote" else (tipo?.rotuloUnidadePreco ?: "un")
+                        Text(
+                            text = "${formatarMoedaBr(faixa.precoUnitarioOuFaixa)} $unidade",
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                     TextButton(onClick = { aoExcluirFaixa(faixa) }) {
                         Text("Remover", color = Color(0xFFB91C1C))
@@ -173,31 +246,5 @@ fun SecaoCadastroFaixasPreco(
                 }
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun SecaoCadastroFaixasPrecoPreview() {
-    TemaAtelie {
-        val produto = Produto(
-            id = 1,
-            nome = "Adesivo Vinil",
-            materialOuPapel = "Vinil Brilho",
-            gramatura = "120g",
-            formatoOuTamanho = "5x5cm",
-            acabamentoPadrao = "Meio corte",
-            opcoesFaces = "Somente frente",
-            precoBasePropria = 1.50
-        )
-        SecaoCadastroFaixasPreco(
-            produtos = listOf(produto),
-            faixas = listOf(
-                FaixaPreco(id = 1, produtoId = 1, quantidadeMinima = 1, quantidadeMaxima = 50, precoUnitarioOuFaixa = 1.50),
-                FaixaPreco(id = 2, produtoId = 1, quantidadeMinima = 51, quantidadeMaxima = null, precoUnitarioOuFaixa = 1.10)
-            ),
-            aoSalvarFaixa = {},
-            aoExcluirFaixa = {}
-        )
     }
 }

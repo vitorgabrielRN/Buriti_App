@@ -8,24 +8,24 @@ import androidx.room.TypeConverters
 import br.com.grafica.calculadora.dados.local.dao.ClienteDao
 import br.com.grafica.calculadora.dados.local.dao.FaixaPrecoDao
 import br.com.grafica.calculadora.dados.local.dao.FornecedorDao
+import br.com.grafica.calculadora.dados.local.dao.MaterialDao
 import br.com.grafica.calculadora.dados.local.dao.OfertaFornecedorDao
 import br.com.grafica.calculadora.dados.local.dao.PedidoDao
-import br.com.grafica.calculadora.dados.local.dao.ProdutoDao
 import br.com.grafica.calculadora.dados.local.dao.TaxaAdicionalDao
 import br.com.grafica.calculadora.dados.local.dao.UsuarioDao
 import br.com.grafica.calculadora.dados.local.entidade.ClienteEntidade
 import br.com.grafica.calculadora.dados.local.entidade.FaixaPrecoEntidade
 import br.com.grafica.calculadora.dados.local.entidade.FornecedorEntidade
+import br.com.grafica.calculadora.dados.local.entidade.MaterialEntidade
 import br.com.grafica.calculadora.dados.local.entidade.OfertaFornecedorEntidade
 import br.com.grafica.calculadora.dados.local.entidade.PedidoEntidade
-import br.com.grafica.calculadora.dados.local.entidade.ProdutoEntidade
 import br.com.grafica.calculadora.dados.local.entidade.TaxaAdicionalEntidade
 import br.com.grafica.calculadora.dados.local.entidade.UsuarioEntidade
 
 @Database(
     entities = [
         ClienteEntidade::class,
-        ProdutoEntidade::class,
+        MaterialEntidade::class,
         FornecedorEntidade::class,
         OfertaFornecedorEntidade::class,
         FaixaPrecoEntidade::class,
@@ -33,14 +33,14 @@ import br.com.grafica.calculadora.dados.local.entidade.UsuarioEntidade
         PedidoEntidade::class,
         UsuarioEntidade::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = true
 )
 @TypeConverters(ConversoresRoom::class)
 @ConstructedBy(BancoDadosAtelieConstrutor::class)
 abstract class BancoDadosAtelie : RoomDatabase() {
     abstract fun clienteDao(): ClienteDao
-    abstract fun produtoDao(): ProdutoDao
+    abstract fun materialDao(): MaterialDao
     abstract fun fornecedorDao(): FornecedorDao
     abstract fun ofertaFornecedorDao(): OfertaFornecedorDao
     abstract fun faixaPrecoDao(): FaixaPrecoDao

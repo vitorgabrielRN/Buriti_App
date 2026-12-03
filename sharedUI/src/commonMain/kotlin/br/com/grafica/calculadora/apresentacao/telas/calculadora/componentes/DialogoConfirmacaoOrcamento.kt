@@ -20,8 +20,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.com.grafica.calculadora.apresentacao.telas.calculadora.CalculadoraEstadoUi
 import br.com.grafica.calculadora.dominio.modelo.ModalidadeProducao
-import br.com.grafica.calculadora.dominio.modelo.ModoPrecificacao
 import br.com.grafica.calculadora.dominio.modelo.Orcamento
+import br.com.grafica.calculadora.dominio.modelo.TipoMaterial
 import br.com.grafica.calculadora.nucleo.tema.CorBrancoSecundaria
 import br.com.grafica.calculadora.nucleo.tema.CorDouradoTerciaria
 import br.com.grafica.calculadora.nucleo.tema.CorVinhoPrimaria
@@ -53,12 +53,21 @@ fun DialogoConfirmacaoOrcamento(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 LinhaConfirmacao("Cliente", estado.nomeCliente)
-                LinhaConfirmacao("Produto", orcamento.nomeProduto)
+                LinhaConfirmacao("Item", "${orcamento.nomeProduto} (${orcamento.tipoMaterial.rotulo})")
                 LinhaConfirmacao(
                     "Quantidade",
-                    "${orcamento.quantidadeEfetiva} un × ${formatarMoedaBr(orcamento.precoUnitarioAplicado)}"
+                    if (orcamento.folhasNecessarias > 0 && orcamento.itensPorFolha > 0) {
+                        "${orcamento.quantidadeEfetiva} un (${orcamento.folhasNecessarias} fls × ${formatarMoedaBr(orcamento.precoUnitarioAplicado)})"
+                    } else {
+                        "${orcamento.quantidadeEfetiva} × ${formatarMoedaBr(orcamento.precoUnitarioAplicado)}"
+                    }
                 )
-                LinhaConfirmacao("Impressão", "${estado.rotuloAcabamento} • ${estado.rotuloFaces}")
+                val detalhesImpressao = listOf(orcamento.corEspecificacao, orcamento.facesEspecificacao, orcamento.acabamentoEspecificacao)
+                    .filter { it.isNotBlank() }
+                    .joinToString(" • ")
+                if (detalhesImpressao.isNotBlank()) {
+                    LinhaConfirmacao("Especificação", detalhesImpressao)
+                }
                 LinhaConfirmacao(
                     "Prazo",
                     "${orcamento.diasProducaoEfetivo} dia(s) • ${estado.metodoEntrega.rotulo} em ${orcamento.dataEntregaPrevista}"
@@ -118,24 +127,24 @@ private fun DialogoConfirmacaoOrcamentoPreview() {
                 dataEntregaPrevista = "20/11",
                 orcamentoCalculado = Orcamento(
                     nomeProduto = "Cartão de Visita",
+                    tipoMaterial = TipoMaterial.LOTE_GRAFICO,
                     materialEspecificacao = "Couchê",
                     gramaturaEspecificacao = "300g",
                     formatoEspecificacao = "9x5cm",
-                    acabamentoEspecificacao = "Colorido",
+                    corEspecificacao = "Colorido",
+                    acabamentoEspecificacao = "Laminação fosca",
                     facesEspecificacao = "Frente e verso",
                     modalidadeProducao = ModalidadeProducao.PROPRIA,
                     nomeFornecedor = null,
                     observacaoDivergenciaMaterial = "",
-                    modoPrecificacao = ModoPrecificacao.UNITARIO_OU_LOTE,
                     quantidadeSolicitada = 100,
                     quantidadeEfetiva = 100,
                     quantidadeMinimaExigida = 1,
                     atendeQuantidadeMinima = true,
-                    larguraMetros = 1.0,
-                    alturaMetros = 1.0,
-                    areaMetrosQuadrados = 0.0,
                     precoUnitarioAplicado = 0.50,
                     descricaoFaixaAplicada = "Unitário",
+                    valorBaseItens = 50.0,
+                    valorAcabamentos = 0.0,
                     subtotalItens = 50.0,
                     diasProducaoNormal = 2,
                     diasProducaoEfetivo = 2,

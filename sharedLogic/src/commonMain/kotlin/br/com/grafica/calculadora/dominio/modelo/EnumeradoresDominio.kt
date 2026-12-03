@@ -9,13 +9,6 @@ enum class ModalidadeProducao(val rotulo: String) {
 }
 
 @Serializable
-enum class ModoPrecificacao(val rotulo: String) {
-    FAIXA_QUANTIDADE("Faixas de Quantidade"),
-    UNITARIO_OU_LOTE("Unitário / Lote Fixo"),
-    AREA_M2("Por Área (m²)")
-}
-
-@Serializable
 enum class TipoTaxa(val rotulo: String) {
     URGENCIA("Taxa de Urgência"),
     EMERGENCIA("Taxa de Emergência"),

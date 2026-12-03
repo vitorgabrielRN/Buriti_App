@@ -27,9 +27,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.com.grafica.calculadora.apresentacao.telas.calculadora.CalculadoraEstadoUi
 import br.com.grafica.calculadora.apresentacao.telas.calculadora.CalculadoraEventoUi
+import br.com.grafica.calculadora.dominio.modelo.Material
 import br.com.grafica.calculadora.dominio.modelo.MetodoEntrega
 import br.com.grafica.calculadora.dominio.modelo.PrioridadePrazo
-import br.com.grafica.calculadora.dominio.modelo.Produto
 import br.com.grafica.calculadora.dominio.modelo.StatusPagamento
 import br.com.grafica.calculadora.nucleo.componentes.CartaoSecaoFormulario
 import br.com.grafica.calculadora.nucleo.tema.CorBrancoSecundaria
@@ -43,7 +43,7 @@ fun SecaoPrazosETaxas(
     estado: CalculadoraEstadoUi,
     aoEnviarEvento: (CalculadoraEventoUi) -> Unit
 ) {
-    if (estado.produtoSelecionado == null) return
+    if (estado.materialSelecionado == null) return
     val orcamento = estado.orcamentoCalculado
 
     CartaoSecaoFormulario(
@@ -66,20 +66,20 @@ fun SecaoPrazosETaxas(
         }
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedTextField(
-                value = estado.prazoProducaoSolicitadoTexto,
-                onValueChange = { aoEnviarEvento(CalculadoraEventoUi.AlterarPrazoProducaoSolicitado(it)) },
-                label = { Text("Produção (dias)") },
-                placeholder = { Text("${orcamento?.diasProducaoEfetivo ?: 0}") },
-                suffix = { Text("dias") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.weight(1f),
-                singleLine = true
-            )
+//            OutlinedTextField(
+//                value = estado.prazoProducaoSolicitadoTexto,
+//                onValueChange = { aoEnviarEvento(CalculadoraEventoUi.AlterarPrazoProducaoSolicitado(it)) },
+//                label = { Text("Produção (dias)") },
+//                placeholder = { Text("${orcamento?.diasProducaoEfetivo ?: 0}") },
+//                suffix = { Text("dias") },
+//                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+//                modifier = Modifier.weight(1f),
+//                singleLine = true
+//            )
             OutlinedTextField(
                 value = estado.dataEntregaPrevista,
                 onValueChange = { aoEnviarEvento(CalculadoraEventoUi.AlterarDataEntrega(it)) },
-                label = { Text("Entrega (dd/MM)") },
+                label = { Text(" Entrega (dd/MM)") },
                 supportingText = {
                     Text(if (estado.dataEntregaEditadaManualmente) "Editada manualmente" else "Automática")
                 },
@@ -141,18 +141,16 @@ fun SecaoPrazosETaxas(
 @Composable
 private fun SecaoPrazosETaxasPreview() {
     TemaAtelie {
-        val produto = Produto(
+        val material = Material(
             id = 1,
-            nome = "Cartão de Visita",
-            materialOuPapel = "Couchê",
-            gramatura = "300g",
-            formatoOuTamanho = "9x5cm",
-            acabamentoPadrao = "Colorido",
-            opcoesFaces = "Frente e verso"
+            nome = "Sulfite A4 75g",
+            papel = "Sulfite",
+            gramatura = "75g",
+            formato = "A4"
         )
         SecaoPrazosETaxas(
             estado = CalculadoraEstadoUi(
-                produtoSelecionado = produto,
+                materialSelecionado = material,
                 prazoProducaoSolicitadoTexto = "3",
                 dataEntregaPrevista = "20/11"
             ),

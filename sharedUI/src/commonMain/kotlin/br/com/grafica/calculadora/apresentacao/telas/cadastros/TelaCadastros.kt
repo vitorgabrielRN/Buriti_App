@@ -1,6 +1,5 @@
 package br.com.grafica.calculadora.apresentacao.telas.cadastros
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,11 +22,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.com.grafica.calculadora.apresentacao.telas.cadastros.componentes.SecaoCadastroFaixasPreco
 import br.com.grafica.calculadora.apresentacao.telas.cadastros.componentes.SecaoCadastroFornecedores
-import br.com.grafica.calculadora.apresentacao.telas.cadastros.componentes.SecaoCadastroProdutos
+import br.com.grafica.calculadora.apresentacao.telas.cadastros.componentes.SecaoCadastroMateriais
 import br.com.grafica.calculadora.apresentacao.telas.cadastros.componentes.SecaoTaxasEMeta
 import br.com.grafica.calculadora.nucleo.tema.CorBrancoSecundaria
 import br.com.grafica.calculadora.nucleo.tema.CorVinhoPrimaria
-import br.com.grafica.calculadora.nucleo.tema.CorVinhoProfundo
 import br.com.grafica.calculadora.nucleo.tema.TemaAtelie
 
 @Composable
@@ -73,6 +71,22 @@ fun TelaCadastros(
             }
         }
 
+        if (estado.mensagemErro != null) {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = Color(0xFFFDE8E8),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "⚠ ${estado.mensagemErro}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFFB91C1C),
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(10.dp)
+                )
+            }
+        }
+
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(SubAbaCadastros.entries) { subAba ->
                 val selecionada = estado.subAbaSelecionada == subAba
@@ -89,36 +103,56 @@ fun TelaCadastros(
         }
 
         when (estado.subAbaSelecionada) {
-            SubAbaCadastros.PRODUTOS -> SecaoCadastroProdutos(
-                produtos = estado.produtos,
-                aoSalvarProduto = { aoEnviarEvento(CadastrosEventoUi.SalvarProduto(it)) },
-                aoExcluirProduto = { aoEnviarEvento(CadastrosEventoUi.ExcluirProduto(it)) }
+            SubAbaCadastros.MATERIAIS -> SecaoCadastroMateriais(
+                materiais = estado.materiais,
+                formulario = estado.formularioMaterial,
+                aoSelecionarTipo = { aoEnviarEvento(CadastrosEventoUi.SelecionarTipoMaterial(it)) },
+                aoAtualizarFormulario = { aoEnviarEvento(CadastrosEventoUi.AtualizarFormularioMaterial(it)) },
+                aoAplicarFormatoFolha = { f, l, a ->
+                    aoEnviarEvento(CadastrosEventoUi.AplicarFormatoFolha(f, l, a))
+                },
+                aoAdicionarExtra = { aoEnviarEvento(CadastrosEventoUi.AdicionarExtraMaterial) },
+                aoRemoverExtra = { aoEnviarEvento(CadastrosEventoUi.RemoverExtraMaterial(it)) },
+                aoEditarMaterial = { aoEnviarEvento(CadastrosEventoUi.CarregarMaterialParaEdicao(it)) },
+                aoDuplicarMaterial = { aoEnviarEvento(CadastrosEventoUi.DuplicarMaterial(it)) },
+                aoAlternarAtivo = { aoEnviarEvento(CadastrosEventoUi.AlternarAtivoMaterial(it)) },
+                aoCancelarEdicao = { aoEnviarEvento(CadastrosEventoUi.LimparFormularioMaterial) },
+                aoSalvarMaterial = { aoEnviarEvento(CadastrosEventoUi.SubmeterMaterial) },
+                aoExcluirMaterial = { aoEnviarEvento(CadastrosEventoUi.ExcluirMaterial(it)) }
             )
 
             SubAbaCadastros.FORNECEDORES -> SecaoCadastroFornecedores(
-                produtos = estado.produtos,
+                materiais = estado.materiais,
                 fornecedores = estado.fornecedores,
                 ofertas = estado.ofertasFornecedores,
-                aoSalvarFornecedor = { aoEnviarEvento(CadastrosEventoUi.SalvarFornecedor(it)) },
+                formulario = estado.formularioFornecedor,
+                aoAtualizarFormulario = { aoEnviarEvento(CadastrosEventoUi.AtualizarFormularioFornecedor(it)) },
+                aoSalvarFornecedor = { aoEnviarEvento(CadastrosEventoUi.SubmeterFornecedor) },
                 aoExcluirFornecedor = { aoEnviarEvento(CadastrosEventoUi.ExcluirFornecedor(it)) },
-                aoSalvarOferta = { aoEnviarEvento(CadastrosEventoUi.SalvarOfertaFornecedor(it)) },
+                aoEditarOferta = { aoEnviarEvento(CadastrosEventoUi.CarregarOfertaParaEdicao(it)) },
+                aoSalvarOferta = { aoEnviarEvento(CadastrosEventoUi.SubmeterOfertaFornecedor) },
                 aoExcluirOferta = { aoEnviarEvento(CadastrosEventoUi.ExcluirOfertaFornecedor(it)) }
             )
 
             SubAbaCadastros.FAIXAS -> SecaoCadastroFaixasPreco(
-                produtos = estado.produtos,
-                faixas = estado.faixasPreco,
-                aoSalvarFaixa = { aoEnviarEvento(CadastrosEventoUi.SalvarFaixaPreco(it)) },
+                materiais = estado.materiais,
+                materialSelecionado = estado.materialSelecionadoFaixa,
+                faixas = estado.faixasDoMaterialSelecionado,
+                formulario = estado.formularioFaixa,
+                aoAtualizarFormulario = { aoEnviarEvento(CadastrosEventoUi.AtualizarFormularioFaixa(it)) },
+                aoSalvarFaixa = { aoEnviarEvento(CadastrosEventoUi.SubmeterFaixaPreco) },
                 aoExcluirFaixa = { aoEnviarEvento(CadastrosEventoUi.ExcluirFaixaPreco(it)) }
             )
 
             SubAbaCadastros.TAXAS_E_META -> SecaoTaxasEMeta(
-                estado = estado,
-                aoSalvarTaxa = { aoEnviarEvento(CadastrosEventoUi.SalvarTaxaAdicional(it)) },
+                taxasAdicionais = estado.taxasAdicionais,
+                formulario = estado.formularioTaxaMeta,
+                aoAtualizarFormulario = { aoEnviarEvento(CadastrosEventoUi.AtualizarFormularioTaxaMeta(it)) },
+                aoSelecionarTipoTaxa = { aoEnviarEvento(CadastrosEventoUi.SelecionarTipoTaxa(it)) },
+                aoEditarTaxa = { aoEnviarEvento(CadastrosEventoUi.CarregarTaxaParaEdicao(it)) },
+                aoSalvarTaxa = { aoEnviarEvento(CadastrosEventoUi.SubmeterTaxaAdicional) },
                 aoExcluirTaxa = { aoEnviarEvento(CadastrosEventoUi.ExcluirTaxaAdicional(it)) },
-                aoAtualizarMeta = { nome, meta, mes ->
-                    aoEnviarEvento(CadastrosEventoUi.AtualizarMetaEstudio(nome, meta, mes))
-                }
+                aoAtualizarMeta = { aoEnviarEvento(CadastrosEventoUi.SubmeterMetaEstudio) }
             )
         }
     }

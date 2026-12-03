@@ -5,7 +5,7 @@ import br.com.grafica.calculadora.apresentacao.telas.calculadora.CalculadoraOrca
 import br.com.grafica.calculadora.apresentacao.telas.inicio.InicioViewModel
 import br.com.grafica.calculadora.apresentacao.telas.login.LoginViewModel
 import br.com.grafica.calculadora.apresentacao.telas.pedidos.RegistroPedidosViewModel
-import br.com.grafica.calculadora.apresentacao.telas.quadro.QuadroAtelieViewModel
+import br.com.grafica.calculadora.apresentacao.telas.quadro.KanbanViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -13,7 +13,7 @@ import org.koin.dsl.module
 val moduloApresentacao: Module = module {
     viewModelOf(::LoginViewModel)
     viewModelOf(::InicioViewModel)
-    viewModelOf(::QuadroAtelieViewModel)
+    viewModelOf(::KanbanViewModel)
     viewModelOf(::RegistroPedidosViewModel)
     viewModelOf(::CalculadoraOrcamentoViewModel)
     viewModelOf(::CadastrosViewModel)

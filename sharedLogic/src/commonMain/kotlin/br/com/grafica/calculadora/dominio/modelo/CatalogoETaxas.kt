@@ -9,7 +9,7 @@ data class Fornecedor(
 
 data class OfertaFornecedor(
     val id: Long = 0,
-    val produtoId: Long,
+    val materialId: Long,
     val fornecedorId: Long,
     val nomeFornecedor: String,
     val precoBase: Double,
@@ -22,10 +22,12 @@ data class OfertaFornecedor(
 
 data class FaixaPreco(
     val id: Long = 0,
-    val produtoId: Long,
+    val materialId: Long,
     val ofertaFornecedorId: Long? = null,
     val quantidadeMinima: Int,
     val quantidadeMaxima: Int? = null,
+    val cor: CorImpressao? = null,
+    val faces: Faces? = null,
     val precoUnitarioOuFaixa: Double,
     val precoPorLoteFechado: Boolean = false
 )
