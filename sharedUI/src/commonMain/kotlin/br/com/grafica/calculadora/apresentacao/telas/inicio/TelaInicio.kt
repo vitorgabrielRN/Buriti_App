@@ -44,35 +44,40 @@ fun TelaInicio(
     aoSelecionarPedido: (Pedido) -> Unit,
     preenchimentoConteudo: PaddingValues = PaddingValues(0.dp)
 ) {
-    GavetaDemandas(
-        demandas = estado.demandasPrioritarias,
-        aoVerQuadro = aoIrParaQuadro,
-        aoClicarDemanda = aoSelecionarPedido,
-        aoAvancarEtapa = { pedido -> aoEnviarEvento(InicioEventoUi.AvancarEtapaPedido(pedido)) },
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(preenchimentoConteudo)
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(vertical = 16.dp)
-        ) {
-            item {
-                CabecalhoInicio(
-                    mesVigente = estado.mesVigente,
-                    saudacao = estado.saudacao,
-                    aoSair = { aoEnviarEvento(InicioEventoUi.SairSessao) }
-                )
-            }
-
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CartaoMetaMensal(
-                        faturamentoAcumulado = estado.faturamentoMensal,
-                        metaMensal = estado.metaMensal
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(preenchimentoConteudo)
+    ) {
+        GavetaDemandas(
+            demandas = estado.demandasPrioritarias,
+            aoVerQuadro = aoIrParaQuadro,
+            aoClicarDemanda = aoSelecionarPedido,
+            aoAvancarEtapa = { pedido -> aoEnviarEvento(InicioEventoUi.AvancarEtapaPedido(pedido)) },
+        ) { innerPadding ->
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                contentPadding = PaddingValues(vertical = 16.dp)
+            ) {
+                item {
+                    CabecalhoInicio(
+                        mesVigente = estado.mesVigente,
+                        saudacao = estado.saudacao,
+                        aoSair = { aoEnviarEvento(InicioEventoUi.SairSessao) }
                     )
+                }
+
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        CartaoMetaMensal(
+                            faturamentoAcumulado = estado.faturamentoMensal,
+                            metaMensal = estado.metaMensal
+                        )
+                    }
                 }
             }
         }
