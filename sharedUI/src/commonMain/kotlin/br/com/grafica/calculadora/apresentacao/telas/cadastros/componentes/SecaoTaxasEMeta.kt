@@ -25,10 +25,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,7 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import br.com.grafica.calculadora.apresentacao.telas.cadastros.CadastrosEstadoUi
+import br.com.grafica.calculadora.apresentacao.telas.cadastros.FormularioTaxaMetaUi
 import br.com.grafica.calculadora.dominio.modelo.TaxaAdicional
 import br.com.grafica.calculadora.dominio.modelo.TipoTaxa
 import br.com.grafica.calculadora.nucleo.tema.CorBrancoSecundaria
@@ -48,22 +44,15 @@ import br.com.grafica.calculadora.nucleo.utilitarios.formatarMoedaBr
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SecaoTaxasEMeta(
-    estado: CadastrosEstadoUi,
-    aoSalvarTaxa: (TaxaAdicional) -> Unit,
+    taxasAdicionais: List<TaxaAdicional>,
+    formulario: FormularioTaxaMetaUi,
+    aoAtualizarFormulario: (FormularioTaxaMetaUi) -> Unit,
+    aoSelecionarTipoTaxa: (TipoTaxa) -> Unit,
+    aoEditarTaxa: (TaxaAdicional) -> Unit,
+    aoSalvarTaxa: () -> Unit,
     aoExcluirTaxa: (TaxaAdicional) -> Unit,
-    aoAtualizarMeta: (String, Double, String) -> Unit
+    aoAtualizarMeta: () -> Unit
 ) {
-    var nomeProprietaria by remember(estado.nomeProprietaria) { mutableStateOf(estado.nomeProprietaria) }
-    var mesVigente by remember(estado.mesVigente) { mutableStateOf(estado.mesVigente) }
-    var metaMensalTexto by remember(estado.metaMensal) { mutableStateOf(estado.metaMensal.toString()) }
-
-    var idTaxaEmEdicao by remember { mutableStateOf(0L) }
-    var tipoTaxa by remember { mutableStateOf(TipoTaxa.URGENCIA) }
-    var nomeTaxa by remember { mutableStateOf("Taxa de Urgência") }
-    var valorTaxaTexto by remember { mutableStateOf("20.0") }
-    var emPercentual by remember { mutableStateOf(true) }
-    var prazoLimiteTexto by remember { mutableStateOf("2") }
-
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -86,36 +75,30 @@ fun SecaoTaxasEMeta(
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
-                            value = nomeProprietaria,
-                            onValueChange = { nomeProprietaria = it },
+                            value = formulario.nomeProprietaria,
+                            onValueChange = { aoAtualizarFormulario(formulario.copy(nomeProprietaria = it)) },
                             label = { Text("Nome na Saudação") },
                             modifier = Modifier.weight(1f),
                             singleLine = true
                         )
                         OutlinedTextField(
-                            value = mesVigente,
-                            onValueChange = { mesVigente = it },
+                            value = formulario.mesVigente,
+                            onValueChange = { aoAtualizarFormulario(formulario.copy(mesVigente = it)) },
                             label = { Text("Mês Vigente") },
                             modifier = Modifier.weight(1f),
                             singleLine = true
                         )
                     }
                     OutlinedTextField(
-                        value = metaMensalTexto,
-                        onValueChange = { metaMensalTexto = it.replace(',', '.') },
+                        value = formulario.metaMensalTexto,
+                        onValueChange = { aoAtualizarFormulario(formulario.copy(metaMensalTexto = it)) },
                         label = { Text("Meta de Faturamento Mensal (R$)") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
                     Button(
-                        onClick = {
-                            aoAtualizarMeta(
-                                nomeProprietaria,
-                                metaMensalTexto.toDoubleOrNull() ?: 4000.0,
-                                mesVigente
-                            )
-                        },
+                        onClick = aoAtualizarMeta,
                         colors = ButtonDefaults.buttonColors(containerColor = CorVinhoPrimaria),
                         modifier = Modifier.align(Alignment.End)
                     ) {
@@ -135,7 +118,7 @@ fun SecaoTaxasEMeta(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = if (idTaxaEmEdicao > 0L) "Editar Taxa #$idTaxaEmEdicao"
+                        text = if (formulario.taxaEmEdicao) "Editar Taxa #${formulario.idTaxaEmEdicao}"
                         else "Configurar Taxa Adicional (R$ ou %)",
                         style = MaterialTheme.typography.titleMedium,
                         color = CorVinhoPrimaria,
@@ -145,11 +128,8 @@ fun SecaoTaxasEMeta(
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         TipoTaxa.entries.forEach { tipo ->
                             FilterChip(
-                                selected = tipoTaxa == tipo,
-                                onClick = {
-                                    tipoTaxa = tipo
-                                    nomeTaxa = tipo.rotulo
-                                },
+                                selected = formulario.tipoTaxa == tipo,
+                                onClick = { aoSelecionarTipoTaxa(tipo) },
                                 label = { Text(tipo.rotulo) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = CorDouradoTerciaria,
@@ -161,16 +141,16 @@ fun SecaoTaxasEMeta(
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
-                            value = nomeTaxa,
-                            onValueChange = { nomeTaxa = it },
+                            value = formulario.nomeTaxa,
+                            onValueChange = { aoAtualizarFormulario(formulario.copy(nomeTaxa = it)) },
                             label = { Text("Nome da Taxa") },
                             modifier = Modifier.weight(1.2f),
                             singleLine = true
                         )
                         OutlinedTextField(
-                            value = valorTaxaTexto,
-                            onValueChange = { valorTaxaTexto = it.replace(',', '.') },
-                            label = { Text(if (emPercentual) "Percentual (%)" else "Valor Fixo (R$)") },
+                            value = formulario.valorTaxaTexto,
+                            onValueChange = { aoAtualizarFormulario(formulario.copy(valorTaxaTexto = it)) },
+                            label = { Text(if (formulario.emPercentual) "Percentual (%)" else "Valor Fixo (R$)") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.weight(1f),
                             singleLine = true
@@ -187,14 +167,14 @@ fun SecaoTaxasEMeta(
                             style = MaterialTheme.typography.bodySmall
                         )
                         Switch(
-                            checked = emPercentual,
-                            onCheckedChange = { emPercentual = it }
+                            checked = formulario.emPercentual,
+                            onCheckedChange = { aoAtualizarFormulario(formulario.copy(emPercentual = it)) }
                         )
                     }
 
                     OutlinedTextField(
-                        value = prazoLimiteTexto,
-                        onValueChange = { prazoLimiteTexto = it.filter { c -> c.isDigit() } },
+                        value = formulario.prazoLimiteTexto,
+                        onValueChange = { aoAtualizarFormulario(formulario.copy(prazoLimiteTexto = it)) },
                         label = { Text("Prazo-limite em dias (para Urgência / Emergência)") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
@@ -202,30 +182,17 @@ fun SecaoTaxasEMeta(
                     )
 
                     Button(
-                        onClick = {
-                            aoSalvarTaxa(
-                                TaxaAdicional(
-                                    id = idTaxaEmEdicao,
-                                    tipoTaxa = tipoTaxa,
-                                    nome = nomeTaxa.trim(),
-                                    valor = valorTaxaTexto.toDoubleOrNull() ?: 15.0,
-                                    emPercentual = emPercentual,
-                                    prazoLimiteDias = prazoLimiteTexto.toIntOrNull(),
-                                    aplicarAposHora = if (tipoTaxa == TipoTaxa.ADICIONAL_NOTURNO) 18 else null
-                                )
-                            )
-                            idTaxaEmEdicao = 0L
-                        },
+                        onClick = aoSalvarTaxa,
                         colors = ButtonDefaults.buttonColors(containerColor = CorVinhoPrimaria),
                         modifier = Modifier.align(Alignment.End)
                     ) {
-                        Text(if (idTaxaEmEdicao > 0L) "Atualizar Regra de Taxa" else "Salvar Regra de Taxa")
+                        Text(if (formulario.taxaEmEdicao) "Atualizar Regra de Taxa" else "Salvar Regra de Taxa")
                     }
                 }
             }
         }
 
-        items(estado.taxasAdicionais, key = { it.id }) { taxa ->
+        items(taxasAdicionais, key = { it.id }) { taxa ->
             Card(
                 shape = RoundedCornerShape(14.dp),
                 colors = CardDefaults.cardColors(containerColor = CorBrancoSecundaria)
@@ -255,16 +222,7 @@ fun SecaoTaxasEMeta(
                         )
                     }
                     Row {
-                        TextButton(
-                            onClick = {
-                                idTaxaEmEdicao = taxa.id
-                                tipoTaxa = taxa.tipoTaxa
-                                nomeTaxa = taxa.nome
-                                valorTaxaTexto = taxa.valor.toString()
-                                emPercentual = taxa.emPercentual
-                                prazoLimiteTexto = taxa.prazoLimiteDias?.toString().orEmpty()
-                            }
-                        ) {
+                        TextButton(onClick = { aoEditarTaxa(taxa) }) {
                             Text("Editar", color = CorVinhoPrimaria, fontWeight = FontWeight.Bold)
                         }
                         TextButton(onClick = { aoExcluirTaxa(taxa) }) {
@@ -282,17 +240,20 @@ fun SecaoTaxasEMeta(
 private fun SecaoTaxasEMetaPreview() {
     TemaAtelie {
         SecaoTaxasEMeta(
-            estado = CadastrosEstadoUi(
+            taxasAdicionais = listOf(
+                TaxaAdicional(id = 1, tipoTaxa = TipoTaxa.ENTREGA, nome = "Taxa de Entrega", valor = 15.0)
+            ),
+            formulario = FormularioTaxaMetaUi(
                 nomeProprietaria = "Ateliê",
                 mesVigente = "Novembro",
-                metaMensal = 4000.0,
-                taxasAdicionais = listOf(
-                    TaxaAdicional(id = 1, tipoTaxa = TipoTaxa.ENTREGA, nome = "Taxa de Entrega", valor = 15.0)
-                )
+                metaMensalTexto = "4000.0"
             ),
+            aoAtualizarFormulario = {},
+            aoSelecionarTipoTaxa = {},
+            aoEditarTaxa = {},
             aoSalvarTaxa = {},
             aoExcluirTaxa = {},
-            aoAtualizarMeta = { _, _, _ -> }
+            aoAtualizarMeta = {}
         )
     }
 }
