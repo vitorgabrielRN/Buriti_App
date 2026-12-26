@@ -1,9 +1,12 @@
 package br.com.grafica.calculadora.dados.repositorio
 
 import br.com.grafica.calculadora.dados.local.dao.FaixaPrecoDao
+import br.com.grafica.calculadora.dados.local.dao.OfertaFornecedorDao
 import br.com.grafica.calculadora.dados.local.dao.ProdutoDao
+import br.com.grafica.calculadora.dados.local.gerarUuid
 import br.com.grafica.calculadora.dados.local.mapeador.paraDominio
 import br.com.grafica.calculadora.dados.local.mapeador.paraEntidade
+import br.com.grafica.calculadora.dados.local.tempoAtualMillis
 import br.com.grafica.calculadora.dominio.modelo.FaixaPreco
 import br.com.grafica.calculadora.dominio.modelo.MetodoEntrega
 import br.com.grafica.calculadora.dominio.modelo.ModalidadeProducao
@@ -16,6 +19,7 @@ import br.com.grafica.calculadora.dominio.modelo.Produto
 import br.com.grafica.calculadora.dominio.modelo.TaxaAdicional
 import br.com.grafica.calculadora.dominio.modelo.TipoTaxa
 import br.com.grafica.calculadora.dominio.repositorio.ProdutoRepositorio
+import br.com.grafica.calculadora.dominio.sincronizacao.SincronizadorAtelie
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlin.math.abs
@@ -24,7 +28,9 @@ import kotlin.math.round
 
 class ProdutoRepositorioImpl(
     private val produtoDao: ProdutoDao,
-    private val faixaPrecoDao: FaixaPrecoDao
+    private val faixaPrecoDao: FaixaPrecoDao,
+    private val ofertaFornecedorDao: OfertaFornecedorDao,
+    private val sincronizador: SincronizadorAtelie
 ) : ProdutoRepositorio {
 
     override fun observarTodosProdutos(): Flow<List<Produto>> =
@@ -34,31 +40,68 @@ class ProdutoRepositorioImpl(
         faixaPrecoDao.observarTodas().map { lista -> lista.map { it.paraDominio() } }
 
     override suspend fun salvarProduto(produto: Produto): Long {
-        val entidade = produto.paraEntidade()
-        return if (entidade.id > 0L) {
+        val base = produto.paraEntidade()
+        val agora = tempoAtualMillis()
+        val idSalvo = if (base.id > 0L) {
+            val existente = produtoDao.buscarPorId(base.id)
+            val entidade = base.copy(
+                uuid = existente?.uuid?.takeIf { it.isNotBlank() } ?: gerarUuid(),
+                atualizadoEm = agora,
+                deletado = false,
+                pendenteSync = true
+            )
             produtoDao.atualizar(entidade)
             entidade.id
         } else {
+            val entidade = base.copy(
+                uuid = gerarUuid(),
+                atualizadoEm = agora,
+                deletado = false,
+                pendenteSync = true
+            )
             produtoDao.inserir(entidade)
         }
+        sincronizador.notificarAlteracaoLocal()
+        return idSalvo
     }
 
     override suspend fun excluirProduto(produto: Produto) {
-        produtoDao.excluir(produto.paraEntidade())
+        val agora = tempoAtualMillis()
+        faixaPrecoDao.marcarDeletadasPorProdutoId(produto.id, agora)
+        ofertaFornecedorDao.marcarDeletadasPorProdutoId(produto.id, agora)
+        produtoDao.marcarDeletado(produto.id, agora)
+        sincronizador.notificarAlteracaoLocal()
     }
 
     override suspend fun salvarFaixaPreco(faixa: FaixaPreco): Long {
-        val entidade = faixa.paraEntidade()
-        return if (entidade.id > 0L) {
+        val base = faixa.paraEntidade()
+        val agora = tempoAtualMillis()
+        val idSalvo = if (base.id > 0L) {
+            val existente = faixaPrecoDao.buscarPorId(base.id)
+            val entidade = base.copy(
+                uuid = existente?.uuid?.takeIf { it.isNotBlank() } ?: gerarUuid(),
+                atualizadoEm = agora,
+                deletado = false,
+                pendenteSync = true
+            )
             faixaPrecoDao.atualizar(entidade)
             entidade.id
         } else {
+            val entidade = base.copy(
+                uuid = gerarUuid(),
+                atualizadoEm = agora,
+                deletado = false,
+                pendenteSync = true
+            )
             faixaPrecoDao.inserir(entidade)
         }
+        sincronizador.notificarAlteracaoLocal()
+        return idSalvo
     }
 
     override suspend fun excluirFaixaPreco(faixa: FaixaPreco) {
-        faixaPrecoDao.excluir(faixa.paraEntidade())
+        faixaPrecoDao.marcarDeletado(faixa.id, tempoAtualMillis())
+        sincronizador.notificarAlteracaoLocal()
     }
 
     override fun compararFornecedores(

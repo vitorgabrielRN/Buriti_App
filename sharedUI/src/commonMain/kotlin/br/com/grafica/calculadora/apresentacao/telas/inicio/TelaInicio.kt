@@ -20,10 +20,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import br.com.grafica.calculadora.apresentacao.telas.inicio.componentes.CartaoAtalhosProducao
 import br.com.grafica.calculadora.apresentacao.telas.inicio.componentes.GavetaDemandas
 import br.com.grafica.calculadora.dominio.modelo.Pedido
+import br.com.grafica.calculadora.dominio.sincronizacao.EstadoSincronizacao
 import br.com.grafica.calculadora.nucleo.componentes.CartaoFaturamentoEstudio
 import br.com.grafica.calculadora.nucleo.componentes.CartaoMetaMensal
 import br.com.grafica.calculadora.nucleo.componentes.TelaComDraggableSheet
@@ -62,7 +64,9 @@ fun TelaInicio(
                 CabecalhoInicio(
                     mesVigente = estado.mesVigente,
                     saudacao = estado.saudacao,
+                    estadoSincronizacao = estado.estadoSincronizacao,
                     aoAlternarModoEstudio = { aoEnviarEvento(InicioEventoUi.AlternarModoEstudio) },
+                    aoSincronizar = { aoEnviarEvento(InicioEventoUi.SincronizarAgora) },
                     aoSair = { aoEnviarEvento(InicioEventoUi.SairSessao) }
                 )
             }
@@ -103,15 +107,36 @@ fun TelaInicio(
 private fun CabecalhoInicio(
     mesVigente: String,
     saudacao: String,
+    estadoSincronizacao: EstadoSincronizacao,
     aoAlternarModoEstudio: () -> Unit,
+    aoSincronizar: () -> Unit,
     aoSair: () -> Unit
 ) {
+    val textoSync = when (estadoSincronizacao) {
+        is EstadoSincronizacao.Sincronizado -> "Nuvem OK"
+        EstadoSincronizacao.Sincronizando -> "Sincronizando..."
+        is EstadoSincronizacao.Offline -> {
+            if (estadoSincronizacao.pendencias > 0) {
+                "Offline (${estadoSincronizacao.pendencias})"
+            } else {
+                "Offline"
+            }
+        }
+        is EstadoSincronizacao.Erro -> "Tentar sync"
+        EstadoSincronizacao.Ocioso -> "Sincronizar"
+    }
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .padding(end = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -126,23 +151,27 @@ private fun CabecalhoInicio(
                         text = mesVigente.uppercase(),
                         style = MaterialTheme.typography.labelSmall,
                         color = CorVinhoPrimaria,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(CorVinhoPrimaria)
-                        .clickable { aoAlternarModoEstudio() }
+                        .background(CorVinhoContainer)
+                        .clickable { aoSincronizar() }
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
-//                    Text(
-//                        text = "✨ Modo estúdio",
-//                        style = MaterialTheme.typography.labelSmall,
-//                        color = CorDouradoTerciaria,
-//                        fontWeight = FontWeight.SemiBold
-//                    )
+                    Text(
+                        text = textoSync,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = CorVinhoPrimaria,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
 

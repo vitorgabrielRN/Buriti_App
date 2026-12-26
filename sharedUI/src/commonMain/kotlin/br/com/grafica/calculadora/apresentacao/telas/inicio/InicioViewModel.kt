@@ -9,6 +9,7 @@ import br.com.grafica.calculadora.dominio.repositorio.PedidoRepositorio
 import br.com.grafica.calculadora.dominio.repositorio.ProdutoRepositorio
 import br.com.grafica.calculadora.dominio.repositorio.TaxaRepositorio
 import br.com.grafica.calculadora.dominio.repositorio.UsuarioRepositorio
+import br.com.grafica.calculadora.dominio.sincronizacao.SincronizadorAtelie
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,7 +22,8 @@ class InicioViewModel(
     private val taxaRepositorio: TaxaRepositorio,
     private val pedidoRepositorio: PedidoRepositorio,
     private val produtoRepositorio: ProdutoRepositorio,
-    private val fornecedorRepositorio: FornecedorRepositorio
+    private val fornecedorRepositorio: FornecedorRepositorio,
+    private val sincronizadorAtelie: SincronizadorAtelie
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(InicioEstadoUi())
@@ -40,8 +42,9 @@ class InicioViewModel(
                 pedidoRepositorio.observarTodosPedidos(),
                 usuarioRepositorio.observarUsuarioLogado(),
                 produtoRepositorio.observarTodosProdutos(),
-                fornecedorRepositorio.observarTodosFornecedores()
-            ) { pedidos, usuario, produtos, fornecedores ->
+                fornecedorRepositorio.observarTodosFornecedores(),
+                sincronizadorAtelie.estadoSincronizacao
+            ) { pedidos, usuario, produtos, fornecedores, estadoSync ->
                 val nome = usuario?.nome?.takeIf { it.isNotBlank() } ?: "Ateliê"
                 val meta = usuario?.metaMensal ?: 0.0
                 val mes = usuario?.mesVigente?.takeIf { it.isNotBlank() } ?: "Mês Atual"
@@ -68,7 +71,8 @@ class InicioViewModel(
                     totalProdutosCatalogo = produtos.size,
                     totalFornecedores = fornecedores.size,
                     totalPedidosRegistrados = pedidos.size,
-                    demandasPrioritarias = demandasAtivas
+                    demandasPrioritarias = demandasAtivas,
+                    estadoSincronizacao = estadoSync
                 )
             }.collect { novoEstado ->
                 _estado.value = novoEstado
@@ -95,6 +99,12 @@ class InicioViewModel(
             is InicioEventoUi.AvancarEtapaPedido -> {
                 viewModelScope.launch {
                     pedidoRepositorio.avancarEtapaPedido(evento.pedido)
+                }
+            }
+
+            InicioEventoUi.SincronizarAgora -> {
+                viewModelScope.launch {
+                    sincronizadorAtelie.sincronizarAgora()
                 }
             }
 

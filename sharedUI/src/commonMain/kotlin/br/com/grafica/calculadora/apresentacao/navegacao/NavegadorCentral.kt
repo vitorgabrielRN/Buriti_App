@@ -33,6 +33,8 @@ import br.com.grafica.calculadora.apresentacao.telas.pedidos.componentes.Dialogo
 import br.com.grafica.calculadora.apresentacao.telas.quadro.QuadroAtelieViewModel
 import br.com.grafica.calculadora.apresentacao.telas.quadro.TelaKanban
 import br.com.grafica.calculadora.apresentacao.telas.splash.TelaSplash
+import br.com.grafica.calculadora.dominio.sincronizacao.SincronizadorAtelie
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -45,6 +47,16 @@ fun NavegadorCentral(
 ) {
     val loginViewModel: LoginViewModel = koinViewModel()
     val estadoLogin by loginViewModel.estado.collectAsStateWithLifecycle()
+    val sincronizador: SincronizadorAtelie = koinInject()
+
+    LaunchedEffect(estadoLogin.usuarioAutenticado) {
+        if (estadoLogin.usuarioAutenticado) {
+            sincronizador.iniciarObservacaoTempoReal()
+            sincronizador.sincronizarAgora()
+        } else {
+            sincronizador.pararObservacaoTempoReal()
+        }
+    }
 
     LaunchedEffect(estadoLogin.usuarioAutenticado, controlador.rotaAtual) {
         if (controlador.rotaAtual == RotaApp.Login && estadoLogin.usuarioAutenticado) {

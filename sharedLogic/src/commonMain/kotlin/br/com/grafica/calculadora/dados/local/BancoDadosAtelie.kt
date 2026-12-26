@@ -33,7 +33,7 @@ import br.com.grafica.calculadora.dados.local.entidade.UsuarioEntidade
         PedidoEntidade::class,
         UsuarioEntidade::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = true
 )
 @TypeConverters(ConversoresRoom::class)

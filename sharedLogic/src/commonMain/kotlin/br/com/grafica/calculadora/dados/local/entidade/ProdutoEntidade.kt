@@ -8,7 +8,10 @@ import br.com.grafica.calculadora.dominio.modelo.ModoPrecificacao
 
 @Entity(
     tableName = "produtos",
-    indices = [Index(value = ["nome"])]
+    indices = [
+        Index(value = ["nome"]),
+        Index(value = ["uuid"], unique = true)
+    ]
 )
 data class ProdutoEntidade(
     @PrimaryKey(autoGenerate = true)
@@ -40,5 +43,13 @@ data class ProdutoEntidade(
     @ColumnInfo(name = "acabamento_propria")
     val acabamentoPropria: String = "",
     @ColumnInfo(name = "observacoes_propria")
-    val observacoesPropria: String = ""
+    val observacoesPropria: String = "",
+    @ColumnInfo(name = "uuid", defaultValue = "''")
+    val uuid: String = "",
+    @ColumnInfo(name = "atualizado_em", defaultValue = "0")
+    val atualizadoEm: Long = 0L,
+    @ColumnInfo(name = "deletado", defaultValue = "0")
+    val deletado: Boolean = false,
+    @ColumnInfo(name = "pendente_sync", defaultValue = "1")
+    val pendenteSync: Boolean = true
 )

@@ -1,0 +1,23 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Permite leitura e escrita apenas no ateliê principal para usuários autenticados.
+    match /atelies/buriti_principal/{document=**} {
+      allow read, write: if request.auth != null;
+
+      // Opcional: para restringir apenas aos 2 e-mails específicos da equipe,
+      // substitua a linha acima por:
+      // allow read, write: if request.auth != null
+      //   && request.auth.token.email in [
+      //     'celular1@seudominio.com',
+      //     'celular2@seudominio.com'
+      //   ];
+    }
+
+    // Bloqueia qualquer outro caminho no banco de dados.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

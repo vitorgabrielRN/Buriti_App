@@ -1,9 +1,12 @@
 import java.util.Properties
+import com.google.firebase.appdistribution.gradle.firebaseAppDistribution
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.googleServices)
+    alias(libs.plugins.firebaseAppDistribution)
 }
 
 kotlin {
@@ -19,6 +22,11 @@ dependencies {
 
     implementation(libs.compose.uiToolingPreview)
     implementation("androidx.core:core-splashscreen:1.0.1")
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.firestore)
+    implementation(libs.firebase.auth)
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.androidx.work.runtime.ktx)
     debugImplementation(libs.compose.uiTooling)
 }
 
@@ -27,7 +35,7 @@ android {
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "br.com.grafica.calculadora"
+        applicationId = "com.buriti.app"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
@@ -59,7 +67,20 @@ android {
         }
     }
 
+    val adminSdkFile = rootProject.projectDir.listFiles()
+        ?.firstOrNull { it.name.contains("firebase-adminsdk") && it.extension == "json" }
+
     buildTypes {
+        debug {
+            firebaseAppDistribution {
+                artifactType = "APK"
+                groups = "equipe-atelie"
+                releaseNotes = "Buriti Print - sincronização Firebase (debug)"
+                if (adminSdkFile != null) {
+                    serviceCredentialsFile = adminSdkFile.absolutePath
+                }
+            }
+        }
         release {
             if (keystorePropertiesFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")
@@ -69,6 +90,14 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            firebaseAppDistribution {
+                artifactType = "APK"
+                groups = "equipe-atelie"
+                releaseNotes = "Buriti Print - sincronização Firebase"
+                if (adminSdkFile != null) {
+                    serviceCredentialsFile = adminSdkFile.absolutePath
+                }
+            }
         }
     }
     compileOptions {

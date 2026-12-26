@@ -7,7 +7,10 @@ import androidx.room.PrimaryKey
 
 @Entity(
     tableName = "usuarios",
-    indices = [Index(value = ["email"], unique = true)]
+    indices = [
+        Index(value = ["email"], unique = true),
+        Index(value = ["uuid"], unique = true)
+    ]
 )
 data class UsuarioEntidade(
     @PrimaryKey(autoGenerate = true)
@@ -25,5 +28,13 @@ data class UsuarioEntidade(
     @ColumnInfo(name = "modo_estudio_ativo")
     val modoEstudioAtivo: Boolean = true,
     @ColumnInfo(name = "logado")
-    val logado: Boolean = false
+    val logado: Boolean = false,
+    @ColumnInfo(name = "uuid", defaultValue = "''")
+    val uuid: String = "",
+    @ColumnInfo(name = "atualizado_em", defaultValue = "0")
+    val atualizadoEm: Long = 0L,
+    @ColumnInfo(name = "deletado", defaultValue = "0")
+    val deletado: Boolean = false,
+    @ColumnInfo(name = "pendente_sync", defaultValue = "1")
+    val pendenteSync: Boolean = true
 )

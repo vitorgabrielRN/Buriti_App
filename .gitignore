@@ -38,6 +38,8 @@ secrets.properties
 !.env.example
 google-services.json
 GoogleService-Info.plist
+*firebase-adminsdk*.json
+firebase-adminsdk*.json
 
 # Bancos de dados locais e artefatos de distribuicao
 *.db

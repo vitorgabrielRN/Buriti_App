@@ -11,7 +11,10 @@ import br.com.grafica.calculadora.dominio.modelo.ModoPrecificacao
 import br.com.grafica.calculadora.dominio.modelo.StatusPagamento
 import br.com.grafica.calculadora.dominio.modelo.TipoTaxa
 
-@Entity(tableName = "taxas_adicionais")
+@Entity(
+    tableName = "taxas_adicionais",
+    indices = [Index(value = ["uuid"], unique = true)]
+)
 data class TaxaAdicionalEntidade(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
@@ -28,7 +31,15 @@ data class TaxaAdicionalEntidade(
     @ColumnInfo(name = "aplicar_apos_hora")
     val aplicarAposHora: Int? = null,
     @ColumnInfo(name = "descricao")
-    val descricao: String = ""
+    val descricao: String = "",
+    @ColumnInfo(name = "uuid", defaultValue = "''")
+    val uuid: String = "",
+    @ColumnInfo(name = "atualizado_em", defaultValue = "0")
+    val atualizadoEm: Long = 0L,
+    @ColumnInfo(name = "deletado", defaultValue = "0")
+    val deletado: Boolean = false,
+    @ColumnInfo(name = "pendente_sync", defaultValue = "1")
+    val pendenteSync: Boolean = true
 )
 
 @Entity(
@@ -36,7 +47,8 @@ data class TaxaAdicionalEntidade(
     indices = [
         Index(value = ["etapa_pipeline"]),
         Index(value = ["status_pagamento"]),
-        Index(value = ["nome_cliente"])
+        Index(value = ["nome_cliente"]),
+        Index(value = ["uuid"], unique = true)
     ]
 )
 data class PedidoEntidade(
@@ -109,5 +121,13 @@ data class PedidoEntidade(
     @ColumnInfo(name = "status_pagamento")
     val statusPagamento: StatusPagamento = StatusPagamento.A_COBRAR,
     @ColumnInfo(name = "criado_em")
-    val criadoEm: Long = 0L
+    val criadoEm: Long = 0L,
+    @ColumnInfo(name = "uuid", defaultValue = "''")
+    val uuid: String = "",
+    @ColumnInfo(name = "atualizado_em", defaultValue = "0")
+    val atualizadoEm: Long = 0L,
+    @ColumnInfo(name = "deletado", defaultValue = "0")
+    val deletado: Boolean = false,
+    @ColumnInfo(name = "pendente_sync", defaultValue = "1")
+    val pendenteSync: Boolean = true
 )

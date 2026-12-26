@@ -9,7 +9,8 @@ import androidx.room.PrimaryKey
     tableName = "clientes",
     indices = [
         Index(value = ["nome"]),
-        Index(value = ["documento"])
+        Index(value = ["documento"]),
+        Index(value = ["uuid"], unique = true)
     ]
 )
 data class ClienteEntidade(
@@ -22,5 +23,13 @@ data class ClienteEntidade(
     @ColumnInfo(name = "telefone")
     val telefone: String,
     @ColumnInfo(name = "criado_em")
-    val criadoEm: Long = 0L
+    val criadoEm: Long = 0L,
+    @ColumnInfo(name = "uuid", defaultValue = "''")
+    val uuid: String = "",
+    @ColumnInfo(name = "atualizado_em", defaultValue = "0")
+    val atualizadoEm: Long = 0L,
+    @ColumnInfo(name = "deletado", defaultValue = "0")
+    val deletado: Boolean = false,
+    @ColumnInfo(name = "pendente_sync", defaultValue = "1")
+    val pendenteSync: Boolean = true
 )

@@ -8,7 +8,10 @@ import androidx.room.PrimaryKey
 
 @Entity(
     tableName = "fornecedores",
-    indices = [Index(value = ["nome"])]
+    indices = [
+        Index(value = ["nome"]),
+        Index(value = ["uuid"], unique = true)
+    ]
 )
 data class FornecedorEntidade(
     @PrimaryKey(autoGenerate = true)
@@ -18,7 +21,15 @@ data class FornecedorEntidade(
     @ColumnInfo(name = "contato_ou_observacoes")
     val contatoOuObservacoes: String = "",
     @ColumnInfo(name = "dias_producao_padrao")
-    val diasProducaoPadrao: Int = 3
+    val diasProducaoPadrao: Int = 3,
+    @ColumnInfo(name = "uuid", defaultValue = "''")
+    val uuid: String = "",
+    @ColumnInfo(name = "atualizado_em", defaultValue = "0")
+    val atualizadoEm: Long = 0L,
+    @ColumnInfo(name = "deletado", defaultValue = "0")
+    val deletado: Boolean = false,
+    @ColumnInfo(name = "pendente_sync", defaultValue = "1")
+    val pendenteSync: Boolean = true
 )
 
 @Entity(
@@ -39,7 +50,8 @@ data class FornecedorEntidade(
     ],
     indices = [
         Index(value = ["produto_id"]),
-        Index(value = ["fornecedor_id"])
+        Index(value = ["fornecedor_id"]),
+        Index(value = ["uuid"], unique = true)
     ]
 )
 data class OfertaFornecedorEntidade(
@@ -62,7 +74,15 @@ data class OfertaFornecedorEntidade(
     @ColumnInfo(name = "acabamento")
     val acabamento: String = "",
     @ColumnInfo(name = "observacao_divergencia_material")
-    val observacaoDivergenciaMaterial: String = ""
+    val observacaoDivergenciaMaterial: String = "",
+    @ColumnInfo(name = "uuid", defaultValue = "''")
+    val uuid: String = "",
+    @ColumnInfo(name = "atualizado_em", defaultValue = "0")
+    val atualizadoEm: Long = 0L,
+    @ColumnInfo(name = "deletado", defaultValue = "0")
+    val deletado: Boolean = false,
+    @ColumnInfo(name = "pendente_sync", defaultValue = "1")
+    val pendenteSync: Boolean = true
 )
 
 @Entity(
@@ -77,7 +97,8 @@ data class OfertaFornecedorEntidade(
     ],
     indices = [
         Index(value = ["produto_id"]),
-        Index(value = ["oferta_fornecedor_id"])
+        Index(value = ["oferta_fornecedor_id"]),
+        Index(value = ["uuid"], unique = true)
     ]
 )
 data class FaixaPrecoEntidade(
@@ -94,5 +115,13 @@ data class FaixaPrecoEntidade(
     @ColumnInfo(name = "preco_unitario_ou_faixa")
     val precoUnitarioOuFaixa: Double,
     @ColumnInfo(name = "preco_por_lote_fechado")
-    val precoPorLoteFechado: Boolean = false
+    val precoPorLoteFechado: Boolean = false,
+    @ColumnInfo(name = "uuid", defaultValue = "''")
+    val uuid: String = "",
+    @ColumnInfo(name = "atualizado_em", defaultValue = "0")
+    val atualizadoEm: Long = 0L,
+    @ColumnInfo(name = "deletado", defaultValue = "0")
+    val deletado: Boolean = false,
+    @ColumnInfo(name = "pendente_sync", defaultValue = "1")
+    val pendenteSync: Boolean = true
 )

@@ -1,6 +1,7 @@
 package br.com.grafica.calculadora
 
 import android.app.Application
+import br.com.grafica.calculadora.dados.firebase.moduloFirebaseAndroid
 import br.com.grafica.calculadora.di.moduloApresentacao
 import br.com.grafica.calculadora.di.moduloLogica
 import org.koin.android.ext.koin.androidContext
@@ -12,9 +13,10 @@ class AplicacaoCalculadora : Application() {
         super.onCreate()
 
         startKoin {
+            allowOverride(true)
             androidLogger()
             androidContext(this@AplicacaoCalculadora)
-            modules(moduloLogica, moduloApresentacao)
+            modules(moduloLogica, moduloFirebaseAndroid, moduloApresentacao)
         }
     }
 }
